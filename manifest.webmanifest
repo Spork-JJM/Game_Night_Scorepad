@@ -1,6 +1,6 @@
 {
-  "name": "Card Night Scorepad",
-  "short_name": "Scorepad",
+  "name": "Card Game Night Scoreboard",
+  "short_name": "Scoreboard",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
