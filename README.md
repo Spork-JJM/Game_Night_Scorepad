@@ -1,5 +1,5 @@
-# Pinochle Scorepad
+# Card Night Scorepad
 
-A scorekeeper for pinochle: bids, meld, counters, sets and running totals. Works offline and can be added to a phone home screen.
+A scorekeeper for Pinochle, Spades and Hearts: bids, meld, bags, moon shots and running totals, with a rules chart for each game. Works offline and can be added to a phone home screen.
 
 Live: https://spork-jjm.github.io/pinochle-scorepad/

@@ -1,6 +1,6 @@
 {
-  "name": "Pinochle Scorepad",
-  "short_name": "Pinochle",
+  "name": "Card Night Scorepad",
+  "short_name": "Scorepad",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
