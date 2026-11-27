@@ -1,0 +1,278 @@
+// Page engine: the game picker home screen and the shared scoreboard for every game.
+(() => {
+  const { $, esc, store, GAMES } = window.SP;
+
+  // Picker order, groups and blurbs
+  const GROUPS = [
+    { title: "Bidding and tricks", games: [
+      ["pinochle", "♦", true, "2–4 teams", "Bids, meld and counters"],
+      ["spades", "♠", false, "2–4 sides", "Bids, nil and bags"],
+      ["euchre", "♣", false, "2 teams", "Called trump, marches and loners"],
+      ["ohhell", "7", false, "3–7 players", "Bid exactly the tricks you take"],
+      ["fivehundred", "500", false, "2 teams", "Bid chart, misère and slams"],
+      ["rook", "R", false, "2–4 sides", "Bid on the counters you'll take"],
+      ["hearts", "♥", true, "3–6 players", "Avoid points, shoot the moon"],
+    ]},
+    { title: "Rummy family", games: [
+      ["gin", "G", false, "2 players", "Knock, gin and undercuts"],
+      ["rummy", "R", false, "2–8 players", "Winner collects leftover cards"],
+      ["rummy500", "500", false, "2–8 players", "Melds plus, hand minus"],
+      ["fivecrowns", "♛", false, "2–8 players", "11 rounds, wilds change each round"],
+      ["phase10", "10", false, "2–8 players", "Track phases and points"],
+      ["handfoot", "H&F", false, "2–3 teams", "Books, melds and 4 rounds"],
+      ["canasta", "C", false, "2–3 sides", "Canastas, red threes, meld minimums"],
+    ]},
+    { title: "Quick totals", games: [
+      ["crazyeights", "8", false, "2–8 players", "Winner collects card points"],
+      ["uno", "U", false, "2–8 players", "Winner collects card points"],
+      ["skipbo", "S", false, "2–6 players", "25 plus 5 per stock card"],
+      ["golf", "⛳", false, "2–8 players", "9 holes, low score wins"],
+      ["nertz", "N", false, "2–8 players", "Center cards minus Nertz pile"],
+      ["dutchblitz", "DB", false, "2–8 players", "Dutch piles minus Blitz pile"],
+      ["any", "+", false, "2–8 players", "Simple running totals for any game"],
+    ]},
+  ];
+
+  const drafts = {};
+  let gameId = null, G, st, draft, run;
+  const isLow = (s) => (G.isLow ? G.isLow(s) : !!G.lowWins);
+  const loadState = (g) => {
+    const x = store.get(g.key);
+    return x && x.settings && Array.isArray(x.hands) && Array.isArray(x.settings.names) ? x : null;
+  };
+
+  function fresh(settings) {
+    return { example: false, settings: settings ? { ...settings, names: settings.names.slice() } : G.defaults(), hands: [] };
+  }
+  function load(id) {
+    gameId = id; G = GAMES[id];
+    st = loadState(G) || G.example();
+    if (G.migrate) G.migrate(st);
+    draft = drafts[id] || (drafts[id] = G.blank(st.settings));
+  }
+  const save = () => {
+    store.set(G.key, st);
+    const last = store.get("scorepad-last-played") || {};
+    last[gameId] = Date.now();
+    store.set("scorepad-last-played", last);
+  };
+  const resetDraft = () => { draft = drafts[gameId] = G.blank(st.settings); };
+  const resetNewGameBox = () => { $("newGameBox").innerHTML = `<button type="button" class="danger" id="newGame">New game</button>`; };
+
+  /* ---------- Home ---------- */
+  function renderHome() {
+    const last = store.get("scorepad-last-played") || {};
+    const going = Object.keys(GAMES).map((id) => {
+      const g = GAMES[id], s = loadState(g);
+      if (!s || s.example || !s.hands.length) return null;
+      let r; try { r = g.run(s); } catch (e) { return null; }
+      return { id, g, s, r, at: last[id] || 0 };
+    }).filter(Boolean).sort((a, b) => b.at - a.at).slice(0, 3);
+    $("continue").hidden = !going.length;
+    $("continueList").innerHTML = going.map(({ id, g, s, r }) => `
+      <a class="gcard cont" href="#${id}">
+        <span class="gname">${esc(g.name)}</span>
+        <span class="gscores num">${s.settings.names.map((nm, i) => `${esc(nm)} <b>${r.t[i]}</b>`).join(" · ")}</span>
+        <span class="gmeta">${r.winner ? "Game over" : `Hand ${s.hands.length + 1} next`}</span>
+      </a>`).join("");
+    $("groups").innerHTML = GROUPS.map((grp) => `
+      <section class="group"><h2>${grp.title}</h2><div class="ggrid">${grp.games.filter(([id]) => GAMES[id]).map(([id, icon, red, players, blurb]) => `
+        <a class="gcard" href="#${id}">
+          <span class="gicon${red ? " red" : ""}${icon.length > 2 ? " small" : ""}" aria-hidden="true">${icon}</span>
+          <span class="gtext"><span class="gname">${esc(GAMES[id].name)}</span><span class="gmeta">${players}<span class="gblurb"> · ${blurb}</span></span></span>
+        </a>`).join("")}</div></section>`).join("");
+  }
+
+  /* ---------- Game ---------- */
+  function renderBoard() {
+    const s = st.settings, t = run.t, low = isLow(s);
+    const best = low ? Math.min(...t) : Math.max(...t);
+    $("board").innerHTML = s.names.map((nm, i) => {
+      const pct = G.barPct ? G.barPct(i, run, st) : s.target > 0 ? Math.max(0, Math.min(100, (t[i] / s.target) * 100)) : s.rounds ? (st.hands.length / s.rounds) * 100 : 0;
+      return `<div class="side${st.hands.length && t[i] === best ? " lead" : ""}">
+        <div class="name">${esc(nm)}</div>
+        <div class="score num${t[i] < 0 ? " neg" : ""}">${t[i]}</div>
+        <div class="bar${low ? " danger" : ""}"><i style="width:${pct}%"></i></div>
+        <div class="togo num">${run.subs[i]}</div></div>`;
+    }).join("");
+    const wb = $("winner");
+    wb.hidden = !run.winner;
+    if (run.winner) wb.innerHTML = `<span>${run.winner}</span><button type="button" id="playAgain">Play again</button>`;
+    const n = st.hands.length;
+    $("handCount").textContent = `${n} hand${n === 1 ? "" : "s"}${s.target > 0 && !s.rounds ? ` · to ${s.target}` : ""}`;
+    $("exampleBanner").hidden = !st.example;
+  }
+  function renderForm() {
+    const n = st.hands.length + 1;
+    $("handTitle").textContent = G.handTitle ? G.handTitle(n, st.settings, st) : `Hand ${n}`;
+    $("formBody").innerHTML = G.formHTML(draft, st.settings, st);
+    updatePreview();
+  }
+  function updatePreview() {
+    const p = G.preview(draft, st.settings, run, st);
+    st.settings.names.forEach((_, i) => {
+      const r = $("res-" + i); if (!r) return;
+      const v = p.res && p.res[i];
+      r.textContent = v ? v.text : ""; r.className = "res num " + (v ? v.cls : "");
+    });
+    Object.entries(p.ph || {}).forEach(([id, v]) => { const el = $(id); if (el) el.placeholder = v; });
+    const hint = $("hint");
+    hint.textContent = p.hint || "";
+    hint.classList.toggle("warn", !!p.warn);
+    $("addHand").disabled = !p.ok;
+  }
+  function renderLedger() {
+    const s = st.settings, tbl = $("ledger");
+    if (!st.hands.length) {
+      tbl.innerHTML = `<tbody><tr><td class="empty" colspan="12">No hands yet. Your first hand shows up here.</td></tr></tbody>`;
+      $("undoBox").innerHTML = ""; return;
+    }
+    const head = `<thead><tr><th>#</th><th class="l">${G.ledgerHead}</th>${s.names.map((nm) => `<th>${esc(nm)}</th>`).join("")}</tr></thead>`;
+    const rows = st.hands.map((h, k) => {
+      const row = run.rows[k];
+      return `<tr><td class="num">${k + 1}</td><td class="l">${G.ledgerLeft(h, s, row, k)}</td>${
+        s.names.map((_, i) => `<td class="num tot${row.t[i] < 0 ? " neg" : ""}">${row.t[i]}<span class="md${row.sc[i] < 0 ? " neg" : ""}">${G.cellSub(h, i, row, s)}</span></td>`).join("")}</tr>`;
+    }).reverse().join("");
+    tbl.innerHTML = head + `<tbody>${rows}</tbody>`;
+    $("undoBox").innerHTML = `<button type="button" class="ghost" id="undo">Undo last hand</button>`;
+  }
+  function renderSettings() {
+    const s = st.settings;
+    $("settingsTitle").textContent = `${G.name} settings`;
+    $("countLabel").textContent = G.countLabel;
+    let seg = "";
+    for (let n = G.min; n <= G.max; n++) seg += `<button type="button" data-n="${n}" aria-pressed="${n === s.names.length}">${n}</button>`;
+    $("countSeg").innerHTML = seg;
+    $("countSeg").parentElement.hidden = G.min === G.max;
+    $("names").innerHTML = s.names.map((nm, i) =>
+      `<div class="field"><label class="label" for="name-${i}">Name ${i + 1}</label><input id="name-${i}" data-i="${i}" value="${esc(nm)}" maxlength="24"></div>`).join("");
+    $("gameSettings").innerHTML = G.settingsHTML(s);
+    $("gameChecks").innerHTML = G.checksHTML(s);
+    $("settingsNote").textContent = G.note;
+  }
+  function renderRef() {
+    $("refTitle").textContent = G.refTitle;
+    $("refMeta").textContent = G.refMeta(st.settings, st);
+    $("refBody").innerHTML = G.ref(st.settings, st);
+    $("refOpen").textContent = G.refButton;
+  }
+  function renderGame() {
+    run = G.run(st);
+    $("gameName").textContent = G.name;
+    document.title = `${G.name} · Card Game Night Scoreboard`;
+    renderBoard(); renderForm(); renderLedger(); renderSettings(); renderRef();
+  }
+
+  /* ---------- Views ---------- */
+  function show(id) {
+    closeRef();
+    const home = !GAMES[id];
+    document.body.classList.toggle("is-home", home);
+    $("homeView").hidden = !home;
+    $("gameView").hidden = home;
+    $("ref").hidden = home;
+    $("refOpen").hidden = home;
+    if (home) {
+      gameId = null; G = null;
+      document.title = "Card Game Night Scoreboard";
+      renderHome();
+    } else {
+      load(id); resetNewGameBox(); $("settingsBox").open = false; renderGame();
+    }
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (id !== gameId) show(id); });
+  $("backHome").onclick = () => { if (location.hash) location.hash = ""; else show(""); };
+
+  // Reference sheet (phones)
+  let lastFocus = null;
+  function openRef() {
+    lastFocus = document.activeElement;
+    $("ref").classList.add("open"); $("scrim").classList.add("open");
+    $("refOpen").setAttribute("aria-expanded", "true");
+    $("refClose").focus();
+  }
+  function closeRef() {
+    if (!$("ref").classList.contains("open")) return;
+    $("ref").classList.remove("open"); $("scrim").classList.remove("open");
+    $("refOpen").setAttribute("aria-expanded", "false");
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  $("refOpen").onclick = openRef;
+  $("refClose").onclick = closeRef;
+  $("scrim").onclick = closeRef;
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeRef(); });
+
+  // Hand entry
+  $("formBody").addEventListener("input", (e) => {
+    const el = e.target, f = el.dataset.f; if (!f || el.tagName === "BUTTON") return;
+    G.set(draft, f, el.dataset.i === undefined ? null : +el.dataset.i, el.type === "checkbox" ? el.checked : el.value, st.settings);
+    if (G.rerender.includes(f)) renderForm(); else updatePreview();
+  });
+  $("formBody").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-f]"); if (!b) return;
+    G.set(draft, b.dataset.f, b.dataset.i === undefined ? null : +b.dataset.i, b.dataset.v, st.settings);
+    renderForm();
+  });
+  $("clearHand").onclick = () => { resetDraft(); renderForm(); };
+  $("handForm").onsubmit = (e) => {
+    e.preventDefault();
+    if (!G.preview(draft, st.settings, run, st).ok) return;
+    const { hand } = G.toHand(draft, st.settings, st);
+    if (st.example) st = fresh(st.settings);
+    st.hands.push(hand);
+    resetDraft(); save(); renderGame();
+  };
+  $("startFresh").onclick = () => { st = fresh(); resetDraft(); save(); renderGame(); };
+
+  document.addEventListener("click", (e) => {
+    const id = e.target.id;
+    if (!G) return;
+    if (id === "undo") {
+      $("undoBox").innerHTML = `<span>Remove hand ${st.hands.length}?</span><button type="button" class="danger" id="undoYes">Remove</button><button type="button" class="ghost" id="undoNo">Keep</button>`;
+    } else if (id === "undoYes") {
+      const h = st.hands.pop();
+      draft = drafts[gameId] = G.fromHand(h, st.settings);
+      save(); renderGame();
+    } else if (id === "undoNo") { renderLedger(); }
+    else if (id === "newGame") {
+      $("newGameBox").innerHTML = `<span>Clear all ${esc(G.name)} hands and start over?</span><button type="button" class="danger" id="newYes">Start over</button><button type="button" class="ghost" id="newNo">Cancel</button>`;
+    } else if (id === "newYes" || id === "playAgain") {
+      st = fresh(st.settings); resetDraft(); save(); resetNewGameBox(); renderGame(); window.scrollTo({ top: 0 });
+    } else if (id === "newNo") { resetNewGameBox(); }
+  });
+
+  // Settings
+  $("countSeg").onclick = (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const n = +b.dataset.n;
+    if (n === st.settings.names.length) return;
+    if (st.hands.length && !st.example) {
+      $("newGameBox").innerHTML = `<span>Changing the number of players starts a new game.</span><button type="button" class="danger" id="countYes">Change and restart</button><button type="button" class="ghost" id="newNo">Cancel</button>`;
+      $("countYes").onclick = () => applyCount(n);
+      return;
+    }
+    applyCount(n);
+  };
+  function applyCount(n) {
+    const s = st.settings;
+    s.names = Array.from({ length: n }, (_, i) => s.names[i] || G.defNames[i]);
+    st = fresh(s); resetDraft(); save(); resetNewGameBox(); renderGame();
+  }
+  $("names").oninput = (e) => {
+    const i = +e.target.dataset.i;
+    st.settings.names[i] = e.target.value.trim() || G.defNames[i];
+    save(); run = G.run(st); renderBoard(); renderForm(); renderLedger(); renderRef();
+  };
+  const onSetting = (e) => {
+    const el = e.target, key = el.dataset.set; if (!key) return;
+    const s = st.settings;
+    s[key] = el.dataset.type === "bool" ? el.checked : el.dataset.type === "int" ? SP.int(el.value) : el.value;
+    if (G.onSetting) G.onSetting(s, key, draft);
+    save(); resetDraft(); renderGame();
+  };
+  $("gameSettings").addEventListener("change", onSetting);
+  $("gameChecks").addEventListener("change", onSetting);
+
+  show(location.hash.slice(1));
+})();
