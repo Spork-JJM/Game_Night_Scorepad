@@ -1,0 +1,38 @@
+name: Request a game
+description: Ask for a new game to be added to the scoreboard.
+title: "Game request: "
+labels: ["game request"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks! Tell us how the game is scored and we'll look at adding it.
+  - type: input
+    id: game
+    attributes:
+      label: Game name
+      placeholder: e.g. Sheepshead
+    validations:
+      required: true
+  - type: dropdown
+    id: players
+    attributes:
+      label: How is it played?
+      options:
+        - Individual players
+        - Teams
+        - Either
+  - type: textarea
+    id: scoring
+    attributes:
+      label: How does scoring work?
+      description: What earns points each hand or round, and how does someone win?
+    validations:
+      required: true
+  - type: textarea
+    id: house
+    attributes:
+      label: House rules or variations (optional)
+  - type: input
+    id: link
+    attributes:
+      label: Link to the rules (optional)

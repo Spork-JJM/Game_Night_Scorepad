@@ -13,3 +13,11 @@ Live: https://spork-jjm.github.io/Game_Night_Scorepad/
 - `js/games/*.js`: one file per game with its rules and reference chart
 - `js/app.js`: the game picker and shared scoreboard
 - `sw.js`: offline support
+
+## Request a game or report a problem
+
+Use the **Request a game or report a problem** button at the bottom of the home screen, or [open a request here](https://github.com/Spork-JJM/Game_Night_Scorepad/issues/new/choose). You'll need a free GitHub account.
+
+## Keeping the screen on
+
+While a game is open, the scoreboard asks the phone to keep the screen awake (iPhone with iOS 16.4 or later, and Chrome on Android). Tap **Screen on** at the top of a game to turn it off or back on.

@@ -161,6 +161,7 @@
     $("gameName").textContent = G.name;
     document.title = `${G.name} · Card Game Night Scoreboard`;
     renderBoard(); renderForm(); renderLedger(); renderSettings(); renderRef();
+    $("reportLink").href = `https://github.com/Spork-JJM/Game_Night_Scorepad/issues/new?template=problem.yml&title=${encodeURIComponent("Problem: " + G.name)}`;
   }
 
   /* ---------- Views ---------- */
@@ -176,11 +177,42 @@
       gameId = null; G = null;
       document.title = "Card Game Night Scoreboard";
       renderHome();
+      wakeOff();
     } else {
       load(id); resetNewGameBox(); $("settingsBox").open = false; renderGame();
+      wakeOn();
     }
     window.scrollTo(0, 0);
   }
+  /* ---------- Keep screen on (Screen Wake Lock) ---------- */
+  const WAKE_KEY = "scorepad-keep-screen-on";
+  let wakeLock = null;
+  const wakeWanted = () => { try { return localStorage.getItem(WAKE_KEY) !== "off"; } catch { return true; } };
+  function wakeUI() {
+    const b = $("wakeBtn");
+    b.setAttribute("aria-pressed", String(!!wakeLock));
+    b.title = wakeLock ? "The screen will stay on while this game is open. Tap to allow it to sleep."
+      : wakeWanted() ? "This browser didn't allow keeping the screen on." : "Tap to keep the screen on during the game.";
+  }
+  async function wakeOn() {
+    if (!("wakeLock" in navigator) || wakeLock || !G || document.visibilityState !== "visible" || !wakeWanted()) return wakeUI();
+    try {
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => { wakeLock = null; wakeUI(); });
+    } catch { wakeLock = null; }
+    wakeUI();
+  }
+  function wakeOff() { if (wakeLock) wakeLock.release().catch(() => {}); wakeLock = null; wakeUI(); }
+  if ("wakeLock" in navigator) {
+    $("wakeBtn").hidden = false;
+    $("wakeBtn").onclick = () => {
+      const on = !wakeLock;
+      try { localStorage.setItem(WAKE_KEY, on ? "on" : "off"); } catch {}
+      on ? wakeOn() : wakeOff();
+    };
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") wakeOn(); });
+  }
+
   window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (id !== gameId) show(id); });
   $("backHome").onclick = () => { if (location.hash) location.hash = ""; else show(""); };
 
