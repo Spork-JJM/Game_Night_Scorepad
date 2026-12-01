@@ -281,6 +281,12 @@ details.fold:not([open]) { gap: 0; }
   .star { top: 2px; right: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { details.fold > summary::after { transition: none; } }
+
+/* Versions */
+.variantbar { display: flex; flex-direction: column; gap: 6px; margin-top: -8px; }
+.variantbar .hint { margin: 0; }
+.variantbar .confirm:empty { display: none; }
+.gver { font-family: var(--body); font-weight: 500; font-size: 0.8rem; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -324,6 +330,11 @@ details.fold:not([open]) { gap: 0; }
       <button type="button" class="ghost wakebtn" id="wakeBtn" aria-pressed="false" aria-label="Keep screen on" hidden>Screen on</button>
     </div>
     <h1 id="gameName">Game</h1>
+    <div class="variantbar" id="variantBar" hidden>
+      <div class="seg" id="variantSeg" role="group" aria-label="Version"></div>
+      <p class="hint" id="variantBlurb"></p>
+      <div class="confirm" id="variantConfirm"></div>
+    </div>
 
     <div class="banner" id="exampleBanner" hidden>
       <span>This is an example game so you can see how it works.</span>

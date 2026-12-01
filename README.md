@@ -18,6 +18,16 @@ Live: https://spork-jjm.github.io/Game_Night_Scorepad/
 
 Type in the search bar at the top of the home screen. It matches game names and common nicknames, so "Hasenpfeffer" finds Euchre and "Pounce" finds Nertz. Tap ☆ on any game to pin it under Favorites, and tap a section heading to fold it away.
 
+## Versions
+
+Spades, Euchre and Pinochle have a **Version** row under the game name:
+
+- **Spades:** Partners, Cutthroat (3–4 players), Two-handed, Suicide
+- **Euchre:** Partners, Short game (to 5), Cutthroat (3 players), Two-handed
+- **Pinochle:** Partnership, Double deck (2–3 teams), Cutthroat (3–4 players)
+
+Picking a version sets the player count, names and rules. You can still change any setting afterward for house rules.
+
 ## Request a game or report a problem
 
 Use the **Request a game or report a problem** button at the bottom of the home screen, or [open a request here](https://github.com/Spork-JJM/Game_Night_Scorepad/issues/new/choose). You'll need a free GitHub account.

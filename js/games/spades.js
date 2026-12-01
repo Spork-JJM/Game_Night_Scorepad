@@ -6,6 +6,21 @@
     name: "Spades", key: "scorepad-spades-v1", min: 2, max: 4, defNames: ["Us", "Them", "Player 3", "Player 4"],
     countLabel: "Teams or players", refTitle: "Spades scoring", refButton: "Scoring",
     defaults: () => ({ names: ["Us", "Them"], target: 500, loseAt: -200, bagLimit: 10, bagPenalty: 100, nilValue: 100 }),
+    variants: [
+      { id: "partners", name: "Partners", min: 2, max: 2, defNames: ["Us", "Them"], aliases: ["partnership spades", "4 player spades"],
+        blurb: "4 players in 2 teams. Enter each team's combined bid; a partner who bids nil goes in the nil box.",
+        settings: { names: ["Us", "Them"] } },
+      { id: "cutthroat", name: "Cutthroat", min: 3, max: 4, defNames: ["Player 1", "Player 2", "Player 3", "Player 4"], aliases: ["3 player spades", "individual spades"],
+        blurb: "Everyone plays for themselves. With 3 players, take out the 2 of clubs and deal 17 each.",
+        settings: { names: ["Player 1", "Player 2", "Player 3"] } },
+      { id: "twohand", name: "Two-handed", min: 2, max: 2, defNames: ["Player 1", "Player 2"], aliases: ["2 player spades", "two player spades"],
+        blurb: "2 players draw their hands: keep or discard the top card, take the next. 13 tricks.",
+        settings: { names: ["Player 1", "Player 2"], target: 300 } },
+      { id: "suicide", name: "Suicide", min: 2, max: 2, defNames: ["Us", "Them"], aliases: ["suicide spades"],
+        blurb: "Partners, but on every team one player must bid nil and the other must bid at least 4.",
+        settings: { names: ["Us", "Them"], rule: "suicide" } },
+    ],
+    migrate(st) { if (!st.settings.variant) st.settings.variant = st.settings.names.length > 2 ? "cutthroat" : "partners"; },
     example() {
       return { example: true, settings: this.defaults(), hands: [
         { bid: [4, 5], tricks: [6, 7], nil: [0, 0], nilTricks: [0, 0] },
@@ -78,6 +93,9 @@
       const ph = {};
       s.names.forEach((_, i) => { ph["tricks-" + i] = filled === i ? String(hand.tricks[i]) : "0"; });
       const ready = filled !== null || d.tricks.every((v) => v !== "");
+      const bad = s.rule === "suicide" ? s.names.filter((_, i) => d.bid[i] !== "" && (!d.nil[i] || int(d.bid[i]) < 4)) : [];
+      const suicide = bad.length ? `Suicide rule: ${bad.join(" and ")} need${bad.length === 1 ? "s" : ""} one nil bidder and a partner bid of 4 or more.` : "";
+      if (!anyEntered && suicide) return { ok: false, ph, hint: suicide, warn: true };
       if (!anyEntered) return { ok: false, ph, hint: `Enter each side's bid and tricks taken. Leave one side's tricks blank and it fills in from ${total}.` };
       const r = this.step(hand, s, run.bags);
       const res = r.sc.map((v, i) => ({ text: fmt(v), cls: (v < 0 ? "neg" : "") + (r.parts[i].made === false ? " set" : "") }));
@@ -86,7 +104,8 @@
       if (filled !== null) hint = `${s.names[filled]} filled in with ${hand.tricks[filled]} (the rest of ${total}). `;
       else if (ready && tsum !== total) { hint = `Tricks add up to ${tsum}, not ${total}. `; warn = true; }
       const pens = r.parts.map((p, i) => (p.pen ? `${s.names[i]} hit ${s.bagLimit} bags (${p.pen}).` : "")).filter(Boolean);
-      hint += pens.join(" ") || "A side's bid is the partners' bids added together, leaving out a nil bidder.";
+      hint += pens.join(" ") || (s.names.length === 2 && s.variant !== "twohand" ? "A side's bid is the partners' bids added together, leaving out a nil bidder." : "");
+      if (suicide) { hint += " " + suicide; warn = true; }
       return { ok: ready, ph, res, hint, warn };
     },
     ledgerHead: "Bids",

@@ -36,6 +36,20 @@
   const drafts = {};
   let gameId = null, G, st, draft, run;
   const isLow = (s) => (G.isLow ? G.isLow(s) : !!G.lowWins);
+  // Versions (variants): named rule presets inside one game
+  const variantOf = (g, s) => (g.variants ? g.variants.find((v) => v.id === s.variant) || g.variants[0] : null);
+  const V = () => variantOf(G, st.settings);
+  const lim = () => { const v = V() || {}; return { min: v.min ?? G.min, max: v.max ?? G.max, defNames: v.defNames || G.defNames }; };
+  const fullName = () => (V() ? `${V().name} ${G.name}` : G.name);
+  function variantSettings(v) {
+    const base = { ...G.defaults(), ...v.settings, variant: v.id };
+    const cur = st.settings.names, old = lim();
+    const custom = cur.some((nm, i) => nm !== old.defNames[i]);
+    const n = (v.settings.names || base.names).length;
+    base.names = custom && cur.length >= (v.min ?? n) && cur.length <= (v.max ?? n) ? cur.slice()
+      : (v.settings.names || base.names).slice();
+    return base;
+  }
   const loadState = (g) => {
     const x = store.get(g.key);
     return x && x.settings && Array.isArray(x.hands) && Array.isArray(x.settings.names) ? x : null;
@@ -48,6 +62,7 @@
     gameId = id; G = GAMES[id];
     st = loadState(G) || G.example();
     if (G.migrate) G.migrate(st);
+    if (G.variants && !G.variants.some((v) => v.id === st.settings.variant)) st.settings.variant = G.variants[0].id;
     draft = drafts[id] || (drafts[id] = G.blank(st.settings));
   }
   const save = () => {
@@ -66,7 +81,8 @@
   const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
   const CATALOG = GROUPS.flatMap((grp) => grp.games.filter(([id]) => GAMES[id]).map(([id, icon, red, players, blurb, aliases = ""]) => ({
     id, icon, red, players, blurb, group: grp.title, name: GAMES[id].name,
-    aliases: aliases.split(",").map((a) => a.trim()).filter(Boolean),
+    aliases: [...aliases.split(",").map((a) => a.trim()).filter(Boolean),
+      ...(GAMES[id].variants || []).flatMap((v) => [`${v.name} ${GAMES[id].name}`, ...(v.aliases || [])])],
   })));
   const byId = Object.fromEntries(CATALOG.map((g) => [g.id, g]));
   let query = "";
@@ -119,7 +135,7 @@
     $("continue").hidden = !going.length;
     $("continueList").innerHTML = going.map(({ id, g, s, r }) => `
       <a class="gcard cont" href="#${id}">
-        <span class="gname">${esc(g.name)}</span>
+        <span class="gname">${esc(g.name)}${variantOf(g, s.settings) ? ` <span class="gver">${esc(variantOf(g, s.settings).name)}</span>` : ""}</span>
         <span class="gscores num">${s.settings.names.map((nm, i) => `${esc(nm)} <b>${r.t[i]}</b>`).join(" · ")}</span>
         <span class="gmeta">${r.winner ? "Game over" : `Hand ${s.hands.length + 1} next`}</span>
       </a>`).join("");
@@ -219,15 +235,41 @@
     $("settingsTitle").textContent = `${G.name} settings`;
     $("countLabel").textContent = G.countLabel;
     let seg = "";
-    for (let n = G.min; n <= G.max; n++) seg += `<button type="button" data-n="${n}" aria-pressed="${n === s.names.length}">${n}</button>`;
+    const L = lim();
+    for (let n = L.min; n <= L.max; n++) seg += `<button type="button" data-n="${n}" aria-pressed="${n === s.names.length}">${n}</button>`;
     $("countSeg").innerHTML = seg;
-    $("countSeg").parentElement.hidden = G.min === G.max;
+    $("countSeg").parentElement.hidden = L.min === L.max;
     $("names").innerHTML = s.names.map((nm, i) =>
       `<div class="field"><label class="label" for="name-${i}">Name ${i + 1}</label><input id="name-${i}" data-i="${i}" value="${esc(nm)}" maxlength="24"></div>`).join("");
     $("gameSettings").innerHTML = G.settingsHTML(s);
     $("gameChecks").innerHTML = G.checksHTML(s);
     $("settingsNote").textContent = G.note;
   }
+  function renderVariant() {
+    const v = V();
+    $("variantBar").hidden = !v;
+    if (!v) return;
+    $("variantSeg").innerHTML = G.variants.map((x) => `<button type="button" data-variant="${x.id}" aria-pressed="${x.id === v.id}">${esc(x.name)}</button>`).join("");
+    $("variantBlurb").textContent = v.blurb;
+    $("variantConfirm").innerHTML = "";
+  }
+  function applyVariant(v) {
+    st = fresh(variantSettings(v)); resetDraft(); save(); resetNewGameBox(); renderGame();
+  }
+  $("variantSeg").onclick = (e) => {
+    const b = e.target.closest("[data-variant]"); if (!b) return;
+    const v = G.variants.find((x) => x.id === b.dataset.variant);
+    if (v.id === st.settings.variant) return;
+    if (st.hands.length && !st.example) {
+      [...$("variantSeg").children].forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      $("variantBlurb").textContent = v.blurb;
+      $("variantConfirm").innerHTML = `<span>Switching to ${esc(v.name)} starts a new game.</span><button type="button" class="danger" id="variantYes">Switch and restart</button><button type="button" class="ghost" id="variantNo">Keep playing</button>`;
+      $("variantYes").onclick = () => applyVariant(v);
+      $("variantNo").onclick = renderVariant;
+      return;
+    }
+    applyVariant(v);
+  };
   function renderRef() {
     $("refTitle").textContent = G.refTitle;
     $("refMeta").textContent = G.refMeta(st.settings, st);
@@ -237,9 +279,10 @@
   function renderGame() {
     run = G.run(st);
     $("gameName").textContent = G.name;
-    document.title = `${G.name} · Card Game Night Scoreboard`;
+    document.title = `${fullName()} · Card Game Night Scoreboard`;
+    renderVariant();
     renderBoard(); renderForm(); renderLedger(); renderSettings(); renderRef();
-    $("reportLink").href = `https://github.com/Spork-JJM/Game_Night_Scorepad/issues/new?template=problem.yml&title=${encodeURIComponent("Problem: " + G.name)}`;
+    $("reportLink").href = `https://github.com/Spork-JJM/Game_Night_Scorepad/issues/new?template=problem.yml&title=${encodeURIComponent("Problem: " + fullName())}`;
   }
 
   /* ---------- Views ---------- */
@@ -367,12 +410,12 @@
   };
   function applyCount(n) {
     const s = st.settings;
-    s.names = Array.from({ length: n }, (_, i) => s.names[i] || G.defNames[i]);
+    s.names = Array.from({ length: n }, (_, i) => s.names[i] || lim().defNames[i]);
     st = fresh(s); resetDraft(); save(); resetNewGameBox(); renderGame();
   }
   $("names").oninput = (e) => {
     const i = +e.target.dataset.i;
-    st.settings.names[i] = e.target.value.trim() || G.defNames[i];
+    st.settings.names[i] = e.target.value.trim() || lim().defNames[i];
     save(); run = G.run(st); renderBoard(); renderForm(); renderLedger(); renderRef();
   };
   const onSetting = (e) => {

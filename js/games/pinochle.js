@@ -24,6 +24,17 @@
     name: "Pinochle", key: "pinochle-scorepad-v1", min: 2, max: 4, defNames: ["Us", "Them", "Team 3", "Team 4"],
     countLabel: "Players or teams", refTitle: "Meld points", refButton: "Meld chart",
     defaults: () => ({ names: ["Us", "Them"], deck: "single", target: 150, minBid: 25, step: 1, meldNeedsTrick: true }),
+    variants: [
+      { id: "partners", name: "Partnership", min: 2, max: 2, defNames: ["Us", "Them"], aliases: ["4 player pinochle", "partnership pinochle", "single deck pinochle"],
+        blurb: "4 players in 2 teams with a 48-card deck. 25 counters a hand, first team to 150.",
+        settings: { names: ["Us", "Them"], deck: "single", target: 150, minBid: 25, step: 1 } },
+      { id: "double", name: "Double deck", min: 2, max: 3, defNames: ["Us", "Them", "Team 3"], aliases: ["double deck pinochle", "80 card pinochle", "6 player pinochle"],
+        blurb: "80 cards, no nines. 2 teams of 2, or 3 teams of 2 with 6 players. Meld is worth 10 times more, 250 counters a hand.",
+        settings: { names: ["Us", "Them"], deck: "double", target: 1500, minBid: 250, step: 10 } },
+      { id: "cutthroat", name: "Cutthroat", min: 3, max: 4, defNames: ["Player 1", "Player 2", "Player 3", "Player 4"], aliases: ["3 player pinochle", "three handed pinochle", "auction pinochle"],
+        blurb: "Everyone plays for themselves. With 3 players, deal 15 each and 3 to the widow; the bid winner takes the widow.",
+        settings: { names: ["Player 1", "Player 2", "Player 3"], deck: "single", target: 150, minBid: 25, step: 1 } },
+    ],
     example() {
       return { example: true, settings: this.defaults(), hands: [
         { bidder: 0, bid: 26, threw: false, meld: [12, 6], tricks: [15, 10] },
@@ -31,7 +42,11 @@
         { bidder: 0, bid: 30, threw: false, meld: [18, 4], tricks: [16, 9] },
       ] };
     },
-    migrate(st) { if (st.settings.deck === "single" && st.settings.minBid === 20) st.settings.minBid = 25; },
+    migrate(st) {
+      const s = st.settings;
+      if (s.deck === "single" && s.minBid === 20) s.minBid = 25;
+      if (!s.variant) s.variant = s.deck === "double" && s.names.length <= 3 ? "double" : s.names.length > 2 ? "cutthroat" : "partners";
+    },
     blank: (s) => ({ bidder: null, bid: String(s.minBid), threw: false, meld: s.names.map(() => ""), tricks: s.names.map(() => "") }),
     fromHand: (h) => ({ bidder: h.bidder, bid: String(h.bid), threw: h.threw, meld: h.meld.map(String), tricks: h.tricks.map(String) }),
     rerender: ["bidder", "threw", "bidUp", "bidDown"],
