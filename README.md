@@ -14,6 +14,10 @@ Live: https://spork-jjm.github.io/Game_Night_Scorepad/
 - `js/app.js`: the game picker and shared scoreboard
 - `sw.js`: offline support
 
+## Finding a game
+
+Type in the search bar at the top of the home screen. It matches game names and common nicknames, so "Hasenpfeffer" finds Euchre and "Pounce" finds Nertz. Tap ☆ on any game to pin it under Favorites, and tap a section heading to fold it away.
+
 ## Request a game or report a problem
 
 Use the **Request a game or report a problem** button at the bottom of the home screen, or [open a request here](https://github.com/Spork-JJM/Game_Night_Scorepad/issues/new/choose). You'll need a free GitHub account.

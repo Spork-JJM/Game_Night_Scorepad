@@ -5,31 +5,31 @@
   // Picker order, groups and blurbs
   const GROUPS = [
     { title: "Bidding and tricks", games: [
-      ["pinochle", "♦", true, "2–4 teams", "Bids, meld and counters"],
-      ["spades", "♠", false, "2–4 sides", "Bids, nil and bags"],
-      ["euchre", "♣", false, "2 teams", "Called trump, marches and loners"],
-      ["ohhell", "7", false, "3–7 players", "Bid exactly the tricks you take"],
-      ["fivehundred", "500", false, "2 teams", "Bid chart, misère and slams"],
-      ["rook", "R", false, "2–4 sides", "Bid on the counters you'll take"],
-      ["hearts", "♥", true, "3–6 players", "Avoid points, shoot the moon"],
+      ["pinochle", "♦", true, "2–4 teams", "Bids, meld and counters", "partnership pinochle, double deck, single deck, cutthroat pinochle, auction pinochle, meld"],
+      ["spades", "♠", false, "2–4 sides", "Bids, nil and bags", "cutthroat spades, nil, blind nil, bags, sandbags, partnership spades"],
+      ["euchre", "♣", false, "2 teams", "Called trump, marches and loners", "bowers, loner, hasenpfeffer, bid euchre, railroad euchre, british euchre"],
+      ["ohhell", "7", false, "3–7 players", "Bid exactly the tricks you take", "oh heck, oh pshaw, up and down the river, blackout, bust, nomination whist, contract whist, estimation"],
+      ["fivehundred", "500", false, "2 teams", "Bid chart, misère and slams", "five hundred, avondale, misere"],
+      ["rook", "R", false, "2–4 sides", "Bid on the counters you'll take", "rook bird, nest, kentucky discard, tuxedo, moon"],
+      ["hearts", "♥", true, "3–6 players", "Avoid points, shoot the moon", "black lady, black maria, shoot the moon, queen of spades, omnibus hearts"],
     ]},
     { title: "Rummy family", games: [
-      ["gin", "G", false, "2 players", "Knock, gin and undercuts"],
-      ["rummy", "R", false, "2–8 players", "Winner collects leftover cards"],
-      ["rummy500", "500", false, "2–8 players", "Melds plus, hand minus"],
-      ["fivecrowns", "♛", false, "2–8 players", "11 rounds, wilds change each round"],
-      ["phase10", "10", false, "2–8 players", "Track phases and points"],
-      ["handfoot", "H&F", false, "2–3 teams", "Books, melds and 4 rounds"],
-      ["canasta", "C", false, "2–3 sides", "Canastas, red threes, meld minimums"],
+      ["gin", "G", false, "2 players", "Knock, gin and undercuts", "gin rummy, knock rummy, oklahoma gin, hollywood gin"],
+      ["rummy", "R", false, "2–8 players", "Winner collects leftover cards", "rum, basic rummy, straight rummy, kalooki, tonk"],
+      ["rummy500", "500", false, "2–8 players", "Melds plus, hand minus", "500 rum, pinochle rummy, persian rummy, 500 rummy"],
+      ["fivecrowns", "♛", false, "2–8 players", "11 rounds, wilds change each round", "5 crowns"],
+      ["phase10", "10", false, "2–8 players", "Track phases and points", "phase ten"],
+      ["handfoot", "H&F", false, "2–3 teams", "Books, melds and 4 rounds", "hand & foot, hand n foot"],
+      ["canasta", "C", false, "2–3 sides", "Canastas, red threes, meld minimums", "samba, bolivia, red threes"],
     ]},
     { title: "Quick totals", games: [
-      ["crazyeights", "8", false, "2–8 players", "Winner collects card points"],
-      ["uno", "U", false, "2–8 players", "Winner collects card points"],
-      ["skipbo", "S", false, "2–6 players", "25 plus 5 per stock card"],
-      ["golf", "⛳", false, "2–8 players", "9 holes, low score wins"],
-      ["nertz", "N", false, "2–8 players", "Center cards minus Nertz pile"],
-      ["dutchblitz", "DB", false, "2–8 players", "Dutch piles minus Blitz pile"],
-      ["any", "+", false, "2–8 players", "Simple running totals for any game"],
+      ["crazyeights", "8", false, "2–8 players", "Winner collects card points", "crazy 8s, mau mau, last card, switch"],
+      ["uno", "U", false, "2–8 players", "Winner collects card points", "uno flip, dos"],
+      ["skipbo", "S", false, "2–6 players", "25 plus 5 per stock card", "skip bo, spite and malice, cat and mouse"],
+      ["golf", "⛳", false, "2–8 players", "9 holes, low score wins", "6 card golf, four card golf, polish golf, crazy golf, hole"],
+      ["nertz", "N", false, "2–8 players", "Center cards minus Nertz pile", "nerts, pounce, racing demon"],
+      ["dutchblitz", "DB", false, "2–8 players", "Dutch piles minus Blitz pile", "ligretto, blitz"],
+      ["any", "+", false, "2–8 players", "Simple running totals for any game", "custom, other, generic, tally, counter, board game, dice, yahtzee, scrabble, darts"],
     ]},
   ];
 
@@ -60,6 +60,54 @@
   const resetNewGameBox = () => { $("newGameBox").innerHTML = `<button type="button" class="danger" id="newGame">New game</button>`; };
 
   /* ---------- Home ---------- */
+  const FAV_KEY = "scorepad-favorites", FOLD_KEY = "scorepad-home-collapsed";
+  const favs = () => (store.get(FAV_KEY) || []).filter((id) => GAMES[id]);
+  const folded = () => store.get(FOLD_KEY) || [];
+  const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
+  const CATALOG = GROUPS.flatMap((grp) => grp.games.filter(([id]) => GAMES[id]).map(([id, icon, red, players, blurb, aliases = ""]) => ({
+    id, icon, red, players, blurb, group: grp.title, name: GAMES[id].name,
+    aliases: aliases.split(",").map((a) => a.trim()).filter(Boolean),
+  })));
+  const byId = Object.fromEntries(CATALOG.map((g) => [g.id, g]));
+  let query = "";
+  const titleCase = (t) => t.replace(/\b([a-z])([a-z]*)/g, (m, f, r, i) => (i && /^(and|of|the|n)$/.test(m) ? m : f.toUpperCase() + r));
+
+  function cardHTML(g, also) {
+    const fav = favs().includes(g.id);
+    return `<div class="gwrap">
+      <a class="gcard" href="#${g.id}">
+        <span class="gicon${g.red ? " red" : ""}${g.icon.length > 2 ? " small" : ""}" aria-hidden="true">${g.icon}</span>
+        <span class="gtext"><span class="gname">${esc(g.name)}</span><span class="gmeta">${g.players}<span class="gblurb"> · ${g.blurb}</span></span>${
+          also ? `<span class="galso">Also called ${esc(titleCase(also))}</span>` : ""}</span>
+      </a>
+      <button type="button" class="star" data-fav="${g.id}" aria-pressed="${fav}" aria-label="${fav ? "Remove" : "Add"} ${esc(g.name)} ${fav ? "from" : "to"} favorites">${fav ? "★" : "☆"}</button>
+    </div>`;
+  }
+
+  // Score every game against the search words; name matches rank above nicknames and descriptions
+  function search(q) {
+    const words = fold(q).split(" ").filter(Boolean);
+    return CATALOG.map((g) => {
+      const name = fold(g.name), hay = [name, ...g.aliases.map(fold), fold(g.blurb), fold(g.group)].join(" | ");
+      if (!words.every((w) => hay.includes(w))) return null;
+      const fq = fold(q);
+      const alias = g.aliases.find((a) => fold(a).includes(fq));
+      const score = name.startsWith(fq) ? 0 : name.includes(fq) ? 1 : alias ? 2 : 3;
+      return { g, score, also: !name.includes(fq) && alias ? alias : "" };
+    }).filter(Boolean).sort((a, b) => a.score - b.score || a.g.name.localeCompare(b.g.name));
+  }
+
+  function renderResults() {
+    const on = query.trim() !== "";
+    $("results").hidden = !on;
+    $("browse").hidden = on;
+    if (!on) return;
+    const hits = search(query);
+    $("resultsTitle").textContent = hits.length ? `${hits.length} game${hits.length === 1 ? "" : "s"} found` : "No games found";
+    $("resultsList").innerHTML = hits.length ? hits.map(({ g, also }) => cardHTML(g, also)).join("")
+      : `<div class="noresults"><p>Nothing matches “${esc(query.trim())}”. You can keep score with <a href="#any">Any game</a> for now, or <a href="https://github.com/Spork-JJM/Game_Night_Scorepad/issues/new?template=game-request.yml&title=${encodeURIComponent("Game request: " + query.trim())}" target="_blank" rel="noopener">ask for it to be added</a>.</p></div>`;
+  }
+
   function renderHome() {
     const last = store.get("scorepad-last-played") || {};
     const going = Object.keys(GAMES).map((id) => {
@@ -75,13 +123,43 @@
         <span class="gscores num">${s.settings.names.map((nm, i) => `${esc(nm)} <b>${r.t[i]}</b>`).join(" · ")}</span>
         <span class="gmeta">${r.winner ? "Game over" : `Hand ${s.hands.length + 1} next`}</span>
       </a>`).join("");
-    $("groups").innerHTML = GROUPS.map((grp) => `
-      <section class="group"><h2>${grp.title}</h2><div class="ggrid">${grp.games.filter(([id]) => GAMES[id]).map(([id, icon, red, players, blurb]) => `
-        <a class="gcard" href="#${id}">
-          <span class="gicon${red ? " red" : ""}${icon.length > 2 ? " small" : ""}" aria-hidden="true">${icon}</span>
-          <span class="gtext"><span class="gname">${esc(GAMES[id].name)}</span><span class="gmeta">${players}<span class="gblurb"> · ${blurb}</span></span></span>
-        </a>`).join("")}</div></section>`).join("");
+    const f = favs();
+    $("favorites").hidden = !f.length;
+    $("favList").innerHTML = f.map((id) => cardHTML(byId[id])).join("");
+    const shut = folded();
+    $("groups").innerHTML = GROUPS.map((grp) => {
+      const list = CATALOG.filter((g) => g.group === grp.title);
+      return `<details class="group fold" data-group="${esc(grp.title)}"${shut.includes(grp.title) ? "" : " open"}>
+        <summary><h2>${grp.title}</h2><span class="gcount">${list.length}</span></summary>
+        <div class="ggrid">${list.map((g) => cardHTML(g)).join("")}</div></details>`;
+    }).join("");
+    renderResults();
   }
+
+  $("gameSearch").addEventListener("input", (e) => { query = e.target.value; renderResults(); });
+  $("gameSearch").addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.target.value = ""; query = ""; renderResults(); }
+    if (e.key === "Enter") { const first = $("resultsList").querySelector("a.gcard"); if (first) first.click(); }
+  });
+  $("homeView").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-fav]");
+    if (!b) return;
+    const id = b.dataset.fav, f = favs(), on = !f.includes(id);
+    store.set(FAV_KEY, on ? [...f, id] : f.filter((x) => x !== id));
+    renderHome();
+    // keep focus on the same star after the re-render
+    const again = [...document.querySelectorAll(`[data-fav="${id}"]`)].find((x) => x.closest(b.closest("#favList") ? "#favList" : b.closest("#resultsList") ? "#resultsList" : "#groups"));
+    if (again) again.focus();
+  });
+  $("groups").addEventListener("toggle", (e) => {
+    const d = e.target.closest("details[data-group]");
+    if (!d) return;
+    const name = d.dataset.group, shut = folded().filter((x) => x !== name);
+    store.set(FOLD_KEY, d.open ? shut : [...shut, name]);
+  }, true);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "/" && !$("homeView").hidden && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $("gameSearch").focus(); }
+  });
 
   /* ---------- Game ---------- */
   function renderBoard() {
@@ -179,6 +257,7 @@
       renderHome();
       wakeOff();
     } else {
+      $("gameSearch").value = ""; query = "";
       load(id); resetNewGameBox(); $("settingsBox").open = false; renderGame();
       wakeOn();
     }

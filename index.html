@@ -254,6 +254,33 @@ a.btnlink:hover { border-color: var(--muted); }
 .gamehead { flex-wrap: nowrap; }
 .gamehead > button { flex: none; white-space: nowrap; }
 #handCount { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Home: search, favorites, collapsible sections */
+.searchbar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding-block: 8px; margin-block: -8px; }
+.searchbar input { font-size: 16px; padding: 11px 14px 11px 38px; border-radius: 10px; background: var(--surface) no-repeat 12px center / 16px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8a82' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E"); }
+.browse { display: flex; flex-direction: column; gap: 24px; }
+.gwrap { position: relative; min-width: 0; display: flex; }
+.gwrap > .gcard { flex: 1 1 auto; padding-right: 44px; }
+.star { position: absolute; top: 4px; right: 4px; width: 40px; height: 40px; padding: 0; display: grid; place-items: center;
+  background: transparent; border-color: transparent; color: var(--muted); font-size: 1.25rem; line-height: 1; }
+.star:hover { color: var(--ink); border-color: transparent; }
+.star[aria-pressed="true"] { color: #d4a017; }
+.galso { font-size: 0.78rem; color: var(--felt); margin-top: 2px; }
+details.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding-block: 2px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin: -4px 0 0 2px; transition: transform .15s; }
+details.fold:not([open]) > summary::after { transform: rotate(-45deg); margin-top: 0; }
+details.fold:not([open]) { gap: 0; }
+.gcount { font-size: 0.72rem; font-weight: 600; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+.noresults { grid-column: 1 / -1; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.noresults p { margin: 0; }
+.noresults a { color: var(--felt); font-weight: 600; }
+@media (max-width: 560px) {
+  .gwrap > .gcard { padding-right: 12px; }
+  .star { top: 2px; right: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { details.fold > summary::after { transition: none; } }
 </style>
 </head>
 <body>
@@ -261,13 +288,26 @@ a.btnlink:hover { border-color: var(--muted); }
   <div class="main">
     <div class="homehead">
       <h1>Card Game Night Scoreboard <span class="suits" aria-hidden="true">♥<b>♠</b>♦<b>♣</b></span></h1>
-      <p>Pick a game to keep score. Each game saves its own score on this device.</p>
+      <p>Pick a game to keep score. Each game saves its own score on this device. Tap ☆ to add a game to your favorites.</p>
     </div>
-    <section class="group" id="continue" hidden>
-      <h2>Pick up where you left off</h2>
-      <div id="continueList"></div>
+    <div class="searchbar" role="search">
+      <input type="search" id="gameSearch" placeholder="Search games or nicknames" aria-label="Search games" autocomplete="off" enterkeyhint="search">
+    </div>
+    <section class="group" id="results" hidden aria-live="polite">
+      <h2 id="resultsTitle">Results</h2>
+      <div class="ggrid" id="resultsList"></div>
     </section>
-    <div id="groups" style="display:flex;flex-direction:column;gap:24px"></div>
+    <div id="browse" class="browse">
+      <section class="group" id="continue" hidden>
+        <h2>Pick up where you left off</h2>
+        <div id="continueList"></div>
+      </section>
+      <section class="group" id="favorites" hidden>
+        <h2>Favorites</h2>
+        <div class="ggrid" id="favList"></div>
+      </section>
+      <div id="groups" class="browse"></div>
+    </div>
     <footer class="homefoot">
       <p>Missing a game, or a score that doesn't look right?</p>
       <a class="btnlink" href="https://github.com/Spork-JJM/Game_Night_Scorepad/issues/new/choose" target="_blank" rel="noopener">Request a game or report a problem</a>
