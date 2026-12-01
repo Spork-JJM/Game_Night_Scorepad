@@ -4,12 +4,18 @@ Pick a game and keep score hand by hand, with a rules chart for each game. Works
 
 Live: https://spork-jjm.github.io/Game_Night_Scorepad/
 
-**Games:** Pinochle, Spades, Euchre, Oh Hell, 500, Rook, Hearts, Gin Rummy, Rummy, Rummy 500, Five Crowns, Phase 10, Hand and Foot, Canasta, Crazy Eights, Uno, Skip-Bo, Golf, Nertz, Dutch Blitz, plus an "Any game" tally.
+**39 games in five families:**
+
+- **Bidding and tricks:** Pinochle, Spades, Euchre, Hearts, Oh Hell, Bridge, 500, Rook, Pitch, Whist, Bid Whist, Sheepshead
+- **Rummy family:** Gin Rummy, Rummy, Rummy 500, Contract Rummy, Five Crowns, Phase 10, Hand and Foot, Canasta
+- **Shedding and racing:** Crazy Eights, Uno, Skip-Bo, Spite and Malice, Kings Corner, President, Nertz, Dutch Blitz
+- **Fishing and points:** Scopa, Casino, Golf, Skyjo, Rack-O, Mille Bornes, Quiddler
+- **Knockouts and counters:** Thirty-One, Spoons, Round Counter (wins or losses), Any game
 
 ## Files
 
 - `index.html`: the page, styles and layout
-- `js/lib.js`: shared helpers and two scoring templates (per-player tally, winner-collects)
+- `js/lib.js`: shared helpers and scoring templates (per-player tally, winner-collects, round counter, lives)
 - `js/games/*.js`: one file per game with its rules and reference chart
 - `js/app.js`: the game picker and shared scoreboard
 - `sw.js`: offline support
@@ -20,13 +26,29 @@ Type in the search bar at the top of the home screen. It matches game names and 
 
 ## Versions
 
-Spades, Euchre and Pinochle have a **Version** row under the game name:
+Many games have a **Version** row under the game name:
 
 - **Spades:** Partners, Cutthroat (3–4 players), Two-handed, Suicide
 - **Euchre:** Partners, Short game (to 5), Cutthroat (3 players), Two-handed
 - **Pinochle:** Partnership, Double deck (2–3 teams), Cutthroat (3–4 players)
+- **Hearts:** Standard, Omnibus (J♦ −10), Quick game (to 50)
+- **Oh Hell:** Classic, Wizard-style, Exact only
+- **Bridge:** Chicago, Rubber
+- **Pitch:** Setback (4-point), 10-point
+- **Whist:** Short, Long, American
+- **Gin Rummy:** Standard, Oklahoma
+- **Canasta:** Classic, Samba, Bolivia
+- **Round Counter:** Count wins, Count losses
 
 Picking a version sets the player count, names and rules. You can still change any setting afterward for house rules.
+
+## Dealer
+
+Each game shows whose deal it is next to the hand number. In a game's settings you can pick the first dealer, type the full seating order (useful for team games), or turn it off.
+
+## Text size and display
+
+Tap **Aa Text size and display** on the home screen or in any game's settings for larger text, high contrast, and light or dark colors. The choice is saved on the device.
 
 ## Request a game or report a problem
 

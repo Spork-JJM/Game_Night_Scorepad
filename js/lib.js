@@ -41,22 +41,23 @@
 
   /* Points per player each hand. Fields are multiplied and added; checkboxes add fixed points. */
   function makeTally(c) {
-    const fields = c.fields, checks = c.checks || [];
-    const blankP = () => Object.fromEntries([...fields.map((f) => [f.k, ""]), ...checks.map((x) => [x.k, false])]);
+    const F = (s) => (c.fieldsFor ? c.fieldsFor(s) : c.fields), CH = (s) => (c.checksFor ? c.checksFor(s) : c.checks || []);
+    const blankP = (s) => Object.fromEntries([...F(s).map((f) => [f.k, ""]), ...CH(s).map((x) => [x.k, false])]);
     const isLow = (s) => (c.lowWinsSetting ? !!s.lowWins : !!c.lowWins);
     const scoreP = (p, s) => (c.score ? c.score(p, s)
-      : fields.reduce((a, f) => a + int(p[f.k]) * f.mult, 0) + checks.reduce((a, x) => a + (p[x.k] ? x.pts : 0), 0));
-    const wide = fields.length > 1 || checks.length > 0;
+      : F(s).reduce((a, f) => a + int(p[f.k]) * f.mult, 0) + CH(s).reduce((a, x) => a + (p[x.k] ? x.pts : 0), 0));
+    const wide = (s) => F(s).length > 1 || CH(s).length > 0;
     const conv = (x, toNum) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, typeof v === "boolean" ? v : toNum ? int(v) : String(v)]));
     const G = {
       ...c,
       isLow,
-      blank: (s) => ({ p: s.names.map(blankP) }),
+      blank: (s) => ({ p: s.names.map(() => blankP(s)) }),
       fromHand: (h) => ({ p: h.p.map((x) => conv(x, false)) }),
       rerender: [],
       set(d, f, i, v) { d.p[i][f] = v; },
       formHTML(d, s) {
-        if (!wide) {
+        const fields = F(s), checks = CH(s);
+        if (!wide(s)) {
           const f = fields[0];
           return `<div class="entry" style="--cols: minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr)">
             <span class="h">Player</span><span class="h">${f.label}</span><span class="h r">Hand</span>
@@ -74,6 +75,7 @@
           </div>`).join("")}</div>`;
       },
       toHand: (d) => ({ hand: { p: d.p.map((x) => conv(x, true)) } }),
+      scoreP,
       run(st) {
         const s = st.settings;
         let t = s.names.map(() => 0);
@@ -89,7 +91,7 @@
         return { rows, t, subs, winner };
       },
       preview(d, s) {
-        const any = d.p.some((x) => fields.some((f) => x[f.k] !== "") || checks.some((ch) => x[ch.k]));
+        const any = d.p.some((x) => F(s).some((f) => x[f.k] !== "") || CH(s).some((ch) => x[ch.k]));
         if (!any) return { ok: false, hint: c.hint || "Enter each player's points for this hand. Blank boxes count as 0." };
         const { hand } = G.toHand(d);
         const sc = hand.p.map((p) => scoreP(p, s));
@@ -152,5 +154,106 @@
     return G;
   }
 
-  window.SP = { $, esc, int, fmt, sum, R, store, numField, checkField, selectField, autofill, PLAYERS, TEAMS, refTable, refList, winnerText, makeTally, makeWinnerTakes, GAMES: {} };
+
+  /* Count who won (or lost) each round. With letters set, each loss adds a letter and spelling the word knocks you out. */
+  function makeCounter(c) {
+    const L = (s) => !!c.letters || (c.modeFor ? c.modeFor(s) : c.mode) === "losses";
+    const G = {
+      ...c,
+      isLow: (s) => L(s),
+      handTitle: (n) => `Round ${n}`,
+      blank: () => ({ who: null }),
+      fromHand: (h) => ({ who: h.who }),
+      rerender: ["who"],
+      set(d, f, i, v) { d.who = +v; },
+      word: (s) => (c.letters ? (s.word || c.letters).toUpperCase().replace(/[^A-Z]/g, "") : ""),
+      limit(s) { return c.letters ? G.word(s).length : s.target; },
+      formHTML(d, s, st) {
+        const out = G.outList(st), losses = L(s);
+        return `<div class="field"><span class="label">${losses ? "Who lost this round" : "Who won this round"}</span><div class="seg" role="group" aria-label="${losses ? "Loser" : "Winner"}">${
+          s.names.map((nm, i) => `<button type="button" data-f="who" data-v="${i}" aria-pressed="${d.who === i}" ${out[i] ? "disabled" : ""}>${esc(nm)}${out[i] ? " (out)" : ""}</button>`).join("")}</div></div>`;
+      },
+      toHand: (d) => ({ hand: { who: d.who } }),
+      counts: (st) => { const n = st.settings.names.map(() => 0); st.hands.forEach((h) => n[h.who]++); return n; },
+      outList(st) { const lim = G.limit(st.settings), n = G.counts(st); return n.map((v) => L(st.settings) && lim > 0 && v >= lim); },
+      run(st) {
+        const s = st.settings, lim = G.limit(s), losses = L(s);
+        let t = s.names.map(() => 0);
+        const rows = st.hands.map((h) => { const sc = s.names.map((_, i) => (i === h.who ? 1 : 0)); t = t.map((v, i) => v + sc[i]); return { sc, t: t.slice() }; });
+        const word = G.word(s);
+        const subs = t.map((v) => (c.letters ? (v ? `${word.slice(0, v).split("").join(" ")}${v >= lim ? " · out" : ""}` : "No letters")
+          : losses ? (lim > 0 ? (v >= lim ? "Out" : `${lim - v} more and out`) : `${v} loss${v === 1 ? "" : "es"}`)
+          : lim > 0 ? (v >= lim ? `Reached ${lim}` : `${lim - v} more to win`) : `${v} win${v === 1 ? "" : "s"}`));
+        let winner = null;
+        if (losses && lim > 0) {
+          const alive = t.map((v, i) => (v < lim ? i : -1)).filter((i) => i >= 0);
+          if (alive.length === 1 && s.names.length > 1) winner = `Winner: ${esc(s.names[alive[0]])}, the last one in`;
+          else if (c.firstOut && alive.length < s.names.length) { const o = t.findIndex((v) => v >= lim); winner = `${esc(s.names[o])} ${c.firstOut}`; }
+        } else if (!losses && lim > 0 && Math.max(...t) >= lim) winner = winnerText(s.names, t, false);
+        return { rows, t, subs, winner };
+      },
+      barPct: (i, run, st) => { const lim = G.limit(st.settings); return lim > 0 ? Math.min(100, (run.t[i] / lim) * 100) : 0; },
+      preview(d, s) {
+        const losses = L(s);
+        if (d.who === null) return { ok: false, hint: c.hint || (losses ? "Tap who lost this round." : "Tap who won this round.") };
+        return { ok: true, res: s.names.map((_, i) => ({ text: i === d.who ? (c.letters ? "+1 letter" : "+1") : "", cls: "" })), hint: `${s.names[d.who]} ${losses ? (c.letters ? "takes a letter." : "takes the loss.") : "takes the round."}` };
+      },
+      ledgerHead: "Round",
+      ledgerLeft: (h, s) => `<span class="bidtag ${L(s) ? "set" : "made"}">${esc(s.names[h.who])}</span> <span class="hint">${L(s) ? (c.letters ? "took a letter" : "lost") : "won"}</span>`,
+      cellSub: (h, i, row, s) => (row.sc[i] ? "+1" : "·"),
+      settingsHTML: c.settingsHTML || ((s) => (c.letters ? "" : numField("target", L(s) ? "Out after this many losses (0 = never)" : "Wins needed (0 = no limit)", s.target, 'min="0"'))),
+      checksHTML: () => "",
+      refMeta: (s) => (c.letters ? G.word(s) : G.limit(s) > 0 ? `${L(s) ? "Out at" : "First to"} ${G.limit(s)}` : ""),
+    };
+    return G;
+  }
+
+  /* Everyone starts with lives; each round some players lose one or two. Last one with lives left wins. */
+  function makeLives(c) {
+    const G = {
+      ...c,
+      handTitle: (n) => `Round ${n}`,
+      blank: (s) => ({ lost: s.names.map(() => 0) }),
+      fromHand: (h) => ({ lost: h.lost.slice() }),
+      rerender: ["lost", "allBut"],
+      set(d, f, i, v) { if (f === "allBut") d.lost = d.lost.map((_, j) => (j === +v ? 0 : 1)); else d.lost[i] = d.lost[i] === +v ? 0 : +v; },
+      left(st, upto) { const s = st.settings; const n = s.names.map(() => s.lives); st.hands.slice(0, upto).forEach((h) => h.lost.forEach((x, i) => { n[i] -= x; })); return n; },
+      formHTML(d, s, st) {
+        const left = G.left(st);
+        return `<div class="entry" style="--cols: minmax(0,1.2fr) minmax(0,1.6fr) minmax(0,.7fr)">
+          <span class="h">Player</span><span class="h">Lives lost</span><span class="h r">Left</span>
+          ${s.names.map((nm, i) => `<div class="who"><span>${esc(nm)}</span></div>
+            <div class="seg">${left[i] <= 0 ? `<span class="hint">Out</span>` : [1, 2].map((k) => `<button type="button" data-f="lost" data-i="${i}" data-v="${k}" aria-pressed="${d.lost[i] === k}" aria-label="${esc(nm)} loses ${k}">−${k}</button>`).join("")}</div>
+            <span class="res num" id="res-${i}"></span>`).join("")}
+        </div>${c.extraForm ? c.extraForm(d, s, st) : ""}`;
+      },
+      toHand: (d) => ({ hand: { lost: d.lost.slice() } }),
+      run(st) {
+        const s = st.settings;
+        let t = s.names.map(() => s.lives);
+        const rows = st.hands.map((h) => { const sc = h.lost.map((x) => -x); t = t.map((v, i) => Math.max(0, v + sc[i])); return { sc, t: t.slice() }; });
+        const subs = t.map((v) => (v <= 0 ? "Out" : `${v} ${v === 1 ? "life" : "lives"} left`));
+        const alive = t.map((v, i) => (v > 0 ? i : -1)).filter((i) => i >= 0);
+        const winner = st.hands.length && alive.length === 1 ? `Winner: ${esc(s.names[alive[0]])}, the last one standing` : st.hands.length && !alive.length ? "Everyone is out. Play again!" : null;
+        return { rows, t, subs, winner };
+      },
+      barPct: (i, run, st) => (run.t[i] / st.settings.lives) * 100,
+      preview(d, s, run, st) {
+        const any = d.lost.some((x) => x > 0);
+        if (!any) return { ok: false, hint: c.hint || "Tap −1 next to each player who loses a life this round." };
+        const left = G.left(st);
+        return { ok: true, res: d.lost.map((x, i) => ({ text: x ? String(Math.max(0, left[i] - x)) : "", cls: x && left[i] - x <= 0 ? "neg" : "" })),
+          hint: d.lost.map((x, i) => (x && left[i] - x <= 0 ? `${s.names[i]} is out.` : "")).filter(Boolean).join(" ") || "Numbers show lives left after this round." };
+      },
+      ledgerHead: "",
+      ledgerLeft: () => "",
+      cellSub: (h, i, row) => (h.lost[i] ? `−${h.lost[i]}` : "·"),
+      settingsHTML: c.settingsHTML || ((s) => numField("lives", "Lives each", s.lives, 'min="1" max="20"')),
+      checksHTML: () => "",
+      refMeta: (s) => `${s.lives} lives`,
+    };
+    return G;
+  }
+
+  window.SP = { $, esc, int, fmt, sum, R, store, numField, checkField, selectField, autofill, PLAYERS, TEAMS, refTable, refList, winnerText, makeTally, makeWinnerTakes, makeCounter, makeLives, GAMES: {} };
 })();

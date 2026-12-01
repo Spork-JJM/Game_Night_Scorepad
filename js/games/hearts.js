@@ -10,6 +10,15 @@
     name: "Hearts", key: "scorepad-hearts-v1", min: 3, max: 6, defNames: ["Player 1", "Player 2", "Player 3", "Player 4", "Player 5", "Player 6"],
     countLabel: "Players", refTitle: "Hearts scoring", refButton: "Scoring", lowWins: true,
     defaults: () => ({ names: ["Player 1", "Player 2", "Player 3", "Player 4"], target: 100, moonMode: "add", jackDiamonds: false }),
+    variants: [
+      { id: "standard", name: "Standard", title: "Hearts", aliases: ["classic hearts"], blurb: "Hearts are 1 each, the queen of spades 13. Game ends at 100; lowest score wins.",
+        settings: { names: ["Player 1", "Player 2", "Player 3", "Player 4"], target: 100, jackDiamonds: false } },
+      { id: "omnibus", name: "Omnibus", title: "Omnibus Hearts", aliases: ["omnibus hearts", "jack of diamonds hearts", "spot hearts"], blurb: "Same as standard, but whoever takes the jack of diamonds takes 10 off their score.",
+        settings: { names: ["Player 1", "Player 2", "Player 3", "Player 4"], target: 100, jackDiamonds: true } },
+      { id: "quick", name: "Quick game", title: "Hearts (quick game)", aliases: ["hearts to 50"], blurb: "Standard rules, but the game ends at 50. About half as long.",
+        settings: { names: ["Player 1", "Player 2", "Player 3", "Player 4"], target: 50, jackDiamonds: false } },
+    ],
+    migrate(st) { if (!st.settings.variant) st.settings.variant = st.settings.jackDiamonds ? "omnibus" : "standard"; },
     example() {
       return { example: true, settings: { ...this.defaults(), names: ["Alex", "Sam", "Jordan", "Riley"] }, hands: [
         { pts: [3, 13, 6, 4], moon: null, jd: null },

@@ -14,7 +14,15 @@
   GAMES.ohhell = {
     name: "Oh Hell", key: "scorepad-ohhell-v1", min: 3, max: 7, defNames: PLAYERS,
     countLabel: "Players", refTitle: "Oh Hell scoring", refButton: "Scoring",
-    defaults: () => ({ names: PLAYERS.slice(0, 4), startCards: 7, pattern: "downUp", hitBonus: 10, missMode: "zero" }),
+    defaults: () => ({ names: PLAYERS.slice(0, 4), startCards: 7, pattern: "downUp", hitBonus: 10, perTrick: 1, missMode: "zero", missPer: 1 }),
+    variants: [
+      { id: "classic", name: "Classic", aliases: ["up and down the river"], blurb: "7 cards down to 1 and back up. Make your bid exactly for 10 plus 1 per trick; miss and score nothing.",
+        settings: { names: PLAYERS.slice(0, 4), startCards: 7, pattern: "downUp", hitBonus: 10, perTrick: 1, missMode: "zero", missPer: 1 } },
+      { id: "wizard", name: "Wizard-style", title: "Oh Hell (Wizard-style)", aliases: ["wizard scoring", "wizard card game"], blurb: "Rounds go up from 1 card. Exact bid scores 20 plus 10 per trick; each trick off costs 10.",
+        settings: { names: PLAYERS.slice(0, 4), startCards: 13, pattern: "up", hitBonus: 20, perTrick: 10, missMode: "minus", missPer: 10 } },
+      { id: "bonus", name: "Exact only", title: "Oh Hell (exact only)", aliases: ["blackout", "bust"], blurb: "Only an exact bid scores: 10 plus 1 per trick. Missing by any amount costs 10.",
+        settings: { names: PLAYERS.slice(0, 4), startCards: 7, pattern: "downUp", hitBonus: 10, perTrick: 1, missMode: "flat", missPer: 10 } },
+    ],
     example() {
       return { example: true, settings: { ...this.defaults(), names: ["Alex", "Sam", "Jordan", "Riley"] }, hands: [
         { bid: [2, 1, 3, 0], tricks: [2, 2, 3, 0] },
@@ -41,8 +49,9 @@
       return { hand: { bid: d.bid.map(int), tricks: nums }, filled, anyEntered, cards };
     },
     scoreP(bid, took, s) {
-      if (bid === took) return s.hitBonus + took;
-      return s.missMode === "tricks" ? took : s.missMode === "minus" ? -Math.abs(bid - took) : 0;
+      const per = s.perTrick ?? 1, miss = s.missPer ?? 1;
+      if (bid === took) return s.hitBonus + took * per;
+      return s.missMode === "tricks" ? took : s.missMode === "minus" ? -Math.abs(bid - took) * miss : s.missMode === "flat" ? -miss : 0;
     },
     run(st) {
       const s = st.settings;
@@ -72,19 +81,20 @@
     ledgerHead: "Cards",
     ledgerLeft: (h, s, row, k) => `<span class="num">${cardsFor(k + 1, s)}</span>`,
     cellSub: (h, i, row) => `${fmt(row.sc[i])} · ${h.tricks[i]}/${h.bid[i]}${h.bid[i] === h.tricks[i] ? " ✓" : ""}`,
-    settingsHTML: (s) => numField("startCards", "Most cards dealt", s.startCards, 'min="1" max="13"') +
+    settingsHTML: (s) => numField("startCards", "Most cards dealt", s.startCards, 'min="1" max="20"') +
       selectField("pattern", "Round order", s.pattern, [["downUp", "Down to 1, then back up"], ["upDown", "Up from 1, then back down"], ["down", "Down to 1 only"], ["up", "Up from 1 only"]]) +
-      numField("hitBonus", "Bonus for an exact bid", s.hitBonus, 'min="0"') +
-      selectField("missMode", "Missed bid scores", s.missMode, [["zero", "0"], ["tricks", "1 per trick taken"], ["minus", "Minus 1 per trick off"]]),
+      numField("hitBonus", "Bonus for an exact bid", s.hitBonus, 'min="0"') + numField("perTrick", "Points per trick on an exact bid", s.perTrick ?? 1, 'min="0"') +
+      selectField("missMode", "Missed bid scores", s.missMode, [["zero", "0"], ["tricks", "1 per trick taken"], ["minus", "Minus, per trick off"], ["flat", "A flat penalty"]]) +
+      (s.missMode === "minus" || s.missMode === "flat" ? numField("missPer", s.missMode === "flat" ? "Penalty for missing" : "Penalty per trick off", s.missPer ?? 1, 'min="0"') : ""),
     checksHTML: () => "",
     note: "Make your bid exactly to score the bonus plus 1 per trick. The game ends after the last round; highest score wins.",
-    onSetting(s, key) { if (key === "startCards") s.startCards = Math.max(1, Math.min(13, s.startCards)); },
+    onSetting(s, key) { if (key === "startCards") s.startCards = Math.max(1, Math.min(20, s.startCards)); },
     refMeta: (s) => `${schedule(s).length} rounds`,
     ref(s, st) {
       const sc = schedule(s), now = st.hands.length + 1;
       return `<h3>Scoring</h3>` + refTable([
-        ["Take exactly your bid", `${s.hitBonus} + tricks`, `Bid 3, take 3: ${s.hitBonus + 3}`],
-        ["Miss your bid", { zero: "0", tricks: "tricks", minus: "−off by" }[s.missMode], ""],
+        ["Take exactly your bid", `${s.hitBonus} + ${(s.perTrick ?? 1) === 1 ? "" : (s.perTrick ?? 1) + " × "}tricks`, `Bid 3, take 3: ${s.hitBonus + 3 * (s.perTrick ?? 1)}`],
+        ["Miss your bid", { zero: "0", tricks: "tricks", minus: `−${(s.missPer ?? 1) === 1 ? "" : s.missPer + " × "}off by`, flat: `−${s.missPer ?? 1}` }[s.missMode], ""],
       ]) + `<h3>Rounds</h3><p class="sub" style="margin:0 0 6px">Cards dealt each round. The highlighted round is next.</p>
         <div class="seg" style="gap:4px">${sc.map((c, k) => `<span class="label" style="padding:4px 7px;border-radius:6px;border:1px solid var(--line);${k + 1 === now ? "background:var(--felt);color:var(--felt-ink);border-color:var(--felt)" : ""}">${c}</span>`).join("")}</div>
         <h3>Play</h3>` + refList([

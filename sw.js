@@ -1,5 +1,5 @@
 // Keeps the scoreboard working offline. Fetches fresh copies when online.
-const CACHE = "scoreboard-v8";
+const CACHE = "scoreboard-v9";
 const FILES = [
   "./",
   "./index.html",
@@ -9,7 +9,11 @@ const FILES = [
   "./apple-touch-icon.png",
   "./js/lib.js",
   "./js/games/any.js",
+  "./js/games/bidwhist.js",
+  "./js/games/bridge.js",
   "./js/games/canasta.js",
+  "./js/games/casino.js",
+  "./js/games/contract.js",
   "./js/games/crazyeights.js",
   "./js/games/dutchblitz.js",
   "./js/games/euchre.js",
@@ -19,16 +23,30 @@ const FILES = [
   "./js/games/golf.js",
   "./js/games/handfoot.js",
   "./js/games/hearts.js",
+  "./js/games/kingscorner.js",
+  "./js/games/millebornes.js",
   "./js/games/nertz.js",
   "./js/games/ohhell.js",
   "./js/games/phase10.js",
   "./js/games/pinochle.js",
+  "./js/games/pitch.js",
+  "./js/games/president.js",
+  "./js/games/quiddler.js",
+  "./js/games/racko.js",
   "./js/games/rook.js",
+  "./js/games/rounds.js",
   "./js/games/rummy.js",
   "./js/games/rummy500.js",
+  "./js/games/scopa.js",
+  "./js/games/sheepshead.js",
   "./js/games/skipbo.js",
+  "./js/games/skyjo.js",
   "./js/games/spades.js",
+  "./js/games/spite.js",
+  "./js/games/spoons.js",
+  "./js/games/thirtyone.js",
   "./js/games/uno.js",
+  "./js/games/whist.js",
   "./js/app.js"
 ];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))); self.skipWaiting(); });

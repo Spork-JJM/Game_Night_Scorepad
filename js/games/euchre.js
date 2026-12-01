@@ -11,7 +11,7 @@
     variants: [
       { id: "partners", name: "Partners", min: 2, max: 2, defNames: ["Us", "Them"], aliases: ["4 player euchre", "partnership euchre"],
         blurb: "4 players in 2 teams, partners across from each other. First team to 10.", settings: { names: ["Us", "Them"], target: 10 } },
-      { id: "short", name: "Short game", min: 2, max: 2, defNames: ["Us", "Them"], aliases: ["euchre to 5", "quick euchre"],
+      { id: "short", name: "Short game", title: "Euchre (short game)", min: 2, max: 2, defNames: ["Us", "Them"], aliases: ["euchre to 5", "quick euchre"],
         blurb: "Partners, but first team to 5 wins. Good for tournaments and quick games.", settings: { names: ["Us", "Them"], target: 5 } },
       { id: "cutthroat", name: "Cutthroat", min: 3, max: 3, defNames: ["Player 1", "Player 2", "Player 3"], aliases: ["3 player euchre", "three handed euchre"],
         blurb: "3 players. The caller plays alone against the other two. If the caller is euchred, both of them score 2.",

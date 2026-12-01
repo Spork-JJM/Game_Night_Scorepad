@@ -2,7 +2,7 @@
   const { PLAYERS, numField, checkField, refList, makeTally, GAMES } = window.SP;
   GAMES.any = makeTally({
     name: "Any game", key: "scorepad-any-v1", min: 2, max: 8, defNames: PLAYERS,
-    countLabel: "Players", refTitle: "How it works", refButton: "Help", lowWinsSetting: true,
+    countLabel: "Players", refTitle: "How it works", noDealer: true, refButton: "Help", lowWinsSetting: true,
     fields: [{ k: "pts", label: "Points", mult: 1, neg: true }],
     defaults: () => ({ names: PLAYERS.slice(0, 4), target: 0, lowWins: false }),
     example() { return { example: true, settings: { ...this.defaults(), names: ["Alex", "Sam", "Jordan", "Riley"], target: 200 }, hands: [

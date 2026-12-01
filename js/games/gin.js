@@ -6,6 +6,11 @@
     name: "Gin Rummy", key: "scorepad-gin-v1", min: 2, max: 2, defNames: ["Player 1", "Player 2"],
     countLabel: "Players", refTitle: "Gin Rummy scoring", refButton: "Scoring",
     defaults: () => ({ names: ["Player 1", "Player 2"], target: 100, ginBonus: 25, bigGinBonus: 31, undercutBonus: 25, gameBonus: 100, boxBonus: 25, endBonuses: true }),
+    variants: [
+      { id: "standard", name: "Standard", title: "Gin Rummy", aliases: ["straight gin"], blurb: "Knock with 10 or less. First to 100.", settings: { names: ["Player 1", "Player 2"], target: 100 } },
+      { id: "oklahoma", name: "Oklahoma", title: "Oklahoma Gin", aliases: ["oklahoma gin", "cedarhurst gin"], blurb: "The first up card sets the most deadwood you can knock with. If it's a spade, the hand scores double. First to 150.",
+        settings: { names: ["Player 1", "Player 2"], target: 150 } },
+    ],
     example() {
       return { example: true, settings: { ...this.defaults(), names: ["Alex", "Sam"] }, hands: [
         { who: 0, kind: "knock", mine: 4, theirs: 19 },
@@ -13,8 +18,8 @@
         { who: 0, kind: "knock", mine: 8, theirs: 6 },
       ] };
     },
-    blank: () => ({ who: null, kind: "knock", mine: "", theirs: "" }),
-    fromHand: (h) => ({ who: h.who, kind: h.kind, mine: String(h.mine), theirs: String(h.theirs) }),
+    blank: () => ({ who: null, kind: "knock", mine: "", theirs: "", spade: false }),
+    fromHand: (h) => ({ who: h.who, kind: h.kind, mine: String(h.mine), theirs: String(h.theirs), spade: !!h.spade }),
     rerender: ["who", "kind"],
     set(d, f, i, v) { if (f === "who") d.who = +v; else d[f] = v; },
     formHTML(d, s) {
@@ -27,10 +32,11 @@
           ${d.kind === "knock" ? `<div class="field"><label class="label" for="mine">Knocker's deadwood</label><input type="number" inputmode="numeric" id="mine" data-f="mine" value="${esc(d.mine)}" placeholder="0"></div>` : ""}
           <div class="field"><label class="label" for="theirs">${esc(other)}'s deadwood${d.kind === "knock" ? " after laying off" : ""}</label><input type="number" inputmode="numeric" id="theirs" data-f="theirs" value="${esc(d.theirs)}" placeholder="0"></div>
         </div>
+        ${s.variant === "oklahoma" ? `<label class="check"><input type="checkbox" id="spade" data-f="spade" ${d.spade ? "checked" : ""}> First up card was a spade (scores double)</label>` : ""}
         <div class="entry" style="--cols: minmax(0,1fr) minmax(0,1fr)"><span class="h">Player</span><span class="h r">Hand</span>
           ${s.names.map((nm, i) => `<div class="who"><span>${esc(nm)}</span></div><span class="res num" id="res-${i}"></span>`).join("")}</div>`;
     },
-    toHand: (d) => ({ hand: { who: d.who, kind: d.kind, mine: d.kind === "knock" ? int(d.mine) : 0, theirs: int(d.theirs) } }),
+    toHand: (d, s) => ({ hand: { who: d.who, kind: d.kind, mine: d.kind === "knock" ? int(d.mine) : 0, theirs: int(d.theirs), spade: !!(s && s.variant === "oklahoma" && d.spade) } }),
     outcome(h, s) {
       const sc = [0, 0], other = 1 - h.who;
       let label;
@@ -38,6 +44,7 @@
       else if (h.kind === "biggin") { sc[h.who] = h.theirs + s.bigGinBonus; label = "big gin"; }
       else if (h.mine < h.theirs) { sc[h.who] = h.theirs - h.mine; label = "knock"; }
       else { sc[other] = h.mine - h.theirs + s.undercutBonus; label = "undercut"; }
+      if (h.spade) { sc[0] *= 2; sc[1] *= 2; label += " ×2"; }
       return { sc, label, winner: sc[0] ? 0 : 1 };
     },
     run(st) {
@@ -59,14 +66,14 @@
     preview(d, s) {
       if (d.who === null) return { ok: false, hint: "Pick who knocked or went gin, then enter the deadwood." };
       if (d.theirs === "" || (d.kind === "knock" && d.mine === "")) return { ok: false, hint: "Enter the deadwood count. Face cards are 10, aces 1." };
-      const { hand } = this.toHand(d);
+      const { hand } = this.toHand(d, s);
       const o = this.outcome(hand, s);
-      const hint = o.label === "undercut" ? `Undercut: ${s.names[1 - d.who]} scores ${o.sc[1 - d.who]}, including the ${s.undercutBonus} bonus.`
-        : `${s.names[d.who]} scores ${o.sc[d.who]}.`;
+      const hint = o.label.startsWith("undercut") ? `Undercut: ${s.names[1 - d.who]} scores ${o.sc[1 - d.who]}, including the ${s.undercutBonus} bonus.`
+        : `${s.names[d.who]} scores ${o.sc[d.who]}${hand.spade ? " (doubled for the spade)" : ""}.`;
       return { ok: true, res: o.sc.map((v) => ({ text: v ? fmt(v) : "0", cls: "" })), hint };
     },
     ledgerHead: "Result",
-    ledgerLeft: (h, s, row) => `<span class="bidtag ${row.label === "undercut" ? "set" : "made"}">${esc(s.names[h.who])}</span> <span class="hint">${row.label}</span>`,
+    ledgerLeft: (h, s, row) => `<span class="bidtag ${row.label.startsWith("undercut") ? "set" : "made"}">${esc(s.names[h.who])}</span> <span class="hint">${row.label}</span>`,
     cellSub: (h, i, row) => (row.sc[i] ? fmt(row.sc[i]) : "·"),
     settingsHTML: (s) => numField("target", "Play to", s.target, 'min="1"') + numField("ginBonus", "Gin bonus", s.ginBonus, 'min="0"') +
       numField("bigGinBonus", "Big gin bonus", s.bigGinBonus, 'min="0"') + numField("undercutBonus", "Undercut bonus", s.undercutBonus, 'min="0"') +

@@ -43,7 +43,7 @@
   color-scheme: dark }
 
 * { box-sizing: border-box; }
-body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.45; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 0.9375rem; line-height: 1.45; }
 .wrap { max-width: 1060px; margin: 0 auto; padding-block: 20px 48px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
@@ -89,7 +89,7 @@ button.danger { color: var(--heart); }
 .row { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
 .row > .field { flex: 1 1 140px; }
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-input, select { font: inherit; font-size: 16px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; }
+input, select { font: inherit; font-size: max(16px, 1rem); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; }
 input[type=number] { font-variant-numeric: tabular-nums; }
 input:disabled { opacity: .5; }
 .seg { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -109,7 +109,7 @@ input:disabled { opacity: .5; }
 .entry .who { font-weight: 600; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .entry .who > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .entry .who small { font-weight: 500; color: var(--felt); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
-.entry .who select { padding: 4px 6px; font-size: 16px; font-weight: 500; }
+.entry .who select { padding: 4px 6px; font-size: max(16px, 1rem); font-weight: 500; }
 .entry .res { font-family: var(--display); font-weight: 700; font-size: 1.15rem; }
 .entry .nilrow { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; font-size: 0.88rem; color: var(--muted); background: var(--felt-soft); border-radius: 8px; padding: 6px 10px; flex-wrap: wrap; }
 .entry .nilrow input { width: 80px; background: var(--surface); }
@@ -257,7 +257,7 @@ a.btnlink:hover { border-color: var(--muted); }
 
 /* Home: search, favorites, collapsible sections */
 .searchbar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding-block: 8px; margin-block: -8px; }
-.searchbar input { font-size: 16px; padding: 11px 14px 11px 38px; border-radius: 10px; background: var(--surface) no-repeat 12px center / 16px;
+.searchbar input { font-size: max(16px, 1rem); padding: 11px 14px 11px 38px; border-radius: 10px; background: var(--surface) no-repeat 12px center / 16px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8a82' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E"); }
 .browse { display: flex; flex-direction: column; gap: 24px; }
 .gwrap { position: relative; min-width: 0; display: flex; }
@@ -287,6 +287,33 @@ details.fold:not([open]) { gap: 0; }
 .variantbar .hint { margin: 0; }
 .variantbar .confirm:empty { display: none; }
 .gver { font-family: var(--body); font-weight: 500; font-size: 0.8rem; color: var(--muted); }
+
+/* Display options: text size, contrast, theme */
+:root[data-size="large"] { font-size: 115%; }
+:root[data-size="xl"] { font-size: 132%; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-contrast="high"] {
+  --bg: #ffffff; --surface: #ffffff; --ink: #000000; --muted: #26302a; --line: #4a564e;
+  --felt: #0d3a24; --felt-ink: #ffffff; --felt-soft: #d6e6dc; --heart: #8a120c; --good: #0b5a2e; --warn: #6b4300; }
+@media (prefers-color-scheme: dark) { :root[data-contrast="high"]:not([data-theme="light"]) {
+  --bg: #000000; --surface: #0a0d0b; --ink: #ffffff; --muted: #d5ddd8; --line: #8a978f;
+  --felt: #6fe0a5; --felt-ink: #000000; --felt-soft: #10291c; --heart: #ff8b83; --good: #7ff0ad; --warn: #ffc76b; } }
+:root[data-contrast="high"][data-theme="dark"] {
+  --bg: #000000; --surface: #0a0d0b; --ink: #ffffff; --muted: #d5ddd8; --line: #8a978f;
+  --felt: #6fe0a5; --felt-ink: #000000; --felt-soft: #10291c; --heart: #ff8b83; --good: #7ff0ad; --warn: #ffc76b; }
+:root[data-contrast="high"] :is(.side, .card, .gcard, .ledger, .ref, input, select, .seg button, .pblock, .noresults, .searchbar input) { border-width: 2px; }
+:root[data-contrast="high"] :is(button, input, select, a):focus-visible { outline-width: 3px; }
+:root[data-contrast="high"] a { text-decoration: underline; }
+.homeactions { display: flex; gap: 8px; flex-wrap: wrap; }
+dialog.display { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); padding: 18px; width: min(420px, calc(100vw - 32px)); }
+dialog.display::backdrop { background: var(--scrim); }
+dialog.display form { display: flex; flex-direction: column; gap: 16px; }
+dialog.display h2 { font-size: 1.1rem; }
+dialog.display .sample { margin: 0; color: var(--muted); font-size: 0.9rem; }
+/* Dealer */
+.dealerbox { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
+.dealerbox h3 { font-family: var(--body); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; margin: 0; }
+.dealtag { font-family: var(--body); font-weight: 500; font-size: 0.82rem; color: var(--felt); background: var(--felt-soft); border-radius: 999px; padding: 2px 10px; margin-left: 6px; white-space: nowrap; display: inline-block; }
 </style>
 </head>
 <body>
@@ -295,6 +322,7 @@ details.fold:not([open]) { gap: 0; }
     <div class="homehead">
       <h1>Card Game Night Scoreboard <span class="suits" aria-hidden="true">♥<b>♠</b>♦<b>♣</b></span></h1>
       <p>Pick a game to keep score. Each game saves its own score on this device. Tap ☆ to add a game to your favorites.</p>
+      <div class="homeactions"><button type="button" class="ghost displayOpen" style="padding-left:0">Aa Text size and display</button></div>
     </div>
     <div class="searchbar" role="search">
       <input type="search" id="gameSearch" placeholder="Search games or nicknames" aria-label="Search games" autocomplete="off" enterkeyhint="search">
@@ -368,7 +396,9 @@ details.fold:not([open]) { gap: 0; }
       <div class="grid2" id="names"></div>
       <div class="grid2" id="gameSettings"></div>
       <div id="gameChecks" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="dealerbox" id="dealerBox"></div>
       <p class="hint" style="margin:0" id="settingsNote"></p>
+      <p style="margin:0"><button type="button" class="ghost displayOpen" style="padding-left:0">Aa Text size and display</button></p>
       <p class="hint" style="margin:0"><a id="reportLink" href="https://github.com/Spork-JJM/Game_Night_Scorepad/issues/new/choose" target="_blank" rel="noopener">Report a scoring problem or suggest a rule</a></p>
       <div class="confirm" id="newGameBox"><button type="button" class="danger" id="newGame">New game</button></div>
     </details>
@@ -380,10 +410,27 @@ details.fold:not([open]) { gap: 0; }
   </aside>
 </div>
 <div class="scrim" id="scrim"></div>
+<dialog class="display" id="displayDlg" aria-labelledby="displayTitle">
+  <form method="dialog">
+    <h2 id="displayTitle">Text size and display</h2>
+    <div class="field"><span class="label">Text size</span><div class="seg" role="group" aria-label="Text size" data-disp="size">
+      <button type="button" data-val="normal">Normal</button><button type="button" data-val="large">Large</button><button type="button" data-val="xl">Extra large</button></div></div>
+    <div class="field"><span class="label">Contrast</span><div class="seg" role="group" aria-label="Contrast" data-disp="contrast">
+      <button type="button" data-val="normal">Normal</button><button type="button" data-val="high">High</button></div></div>
+    <div class="field"><span class="label">Colors</span><div class="seg" role="group" aria-label="Colors" data-disp="theme">
+      <button type="button" data-val="auto">Match device</button><button type="button" data-val="light">Light</button><button type="button" data-val="dark">Dark</button></div></div>
+    <p class="sample">Saved on this device for every game.</p>
+    <div class="actions" style="justify-content:flex-end"><button type="submit" class="primary">Done</button></div>
+  </form>
+</dialog>
 <button type="button" id="refOpen" aria-controls="ref" aria-expanded="false" hidden></button>
 <script src="js/lib.js"></script>
 <script src="js/games/any.js"></script>
+<script src="js/games/bidwhist.js"></script>
+<script src="js/games/bridge.js"></script>
 <script src="js/games/canasta.js"></script>
+<script src="js/games/casino.js"></script>
+<script src="js/games/contract.js"></script>
 <script src="js/games/crazyeights.js"></script>
 <script src="js/games/dutchblitz.js"></script>
 <script src="js/games/euchre.js"></script>
@@ -393,16 +440,30 @@ details.fold:not([open]) { gap: 0; }
 <script src="js/games/golf.js"></script>
 <script src="js/games/handfoot.js"></script>
 <script src="js/games/hearts.js"></script>
+<script src="js/games/kingscorner.js"></script>
+<script src="js/games/millebornes.js"></script>
 <script src="js/games/nertz.js"></script>
 <script src="js/games/ohhell.js"></script>
 <script src="js/games/phase10.js"></script>
 <script src="js/games/pinochle.js"></script>
+<script src="js/games/pitch.js"></script>
+<script src="js/games/president.js"></script>
+<script src="js/games/quiddler.js"></script>
+<script src="js/games/racko.js"></script>
 <script src="js/games/rook.js"></script>
+<script src="js/games/rounds.js"></script>
 <script src="js/games/rummy.js"></script>
 <script src="js/games/rummy500.js"></script>
+<script src="js/games/scopa.js"></script>
+<script src="js/games/sheepshead.js"></script>
 <script src="js/games/skipbo.js"></script>
+<script src="js/games/skyjo.js"></script>
 <script src="js/games/spades.js"></script>
+<script src="js/games/spite.js"></script>
+<script src="js/games/spoons.js"></script>
+<script src="js/games/thirtyone.js"></script>
 <script src="js/games/uno.js"></script>
+<script src="js/games/whist.js"></script>
 <script src="js/app.js"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>

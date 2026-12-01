@@ -5,33 +5,72 @@
   // Picker order, groups and blurbs
   const GROUPS = [
     { title: "Bidding and tricks", games: [
-      ["pinochle", "♦", true, "2–4 teams", "Bids, meld and counters", "partnership pinochle, double deck, single deck, cutthroat pinochle, auction pinochle, meld"],
-      ["spades", "♠", false, "2–4 sides", "Bids, nil and bags", "cutthroat spades, nil, blind nil, bags, sandbags, partnership spades"],
-      ["euchre", "♣", false, "2 teams", "Called trump, marches and loners", "bowers, loner, hasenpfeffer, bid euchre, railroad euchre, british euchre"],
+      ["pinochle", "♦", true, "2–4 teams", "Bids, meld and counters"],
+      ["spades", "♠", false, "2–4 sides", "Bids, nil and bags", "nil, blind nil, bags, sandbags"],
+      ["euchre", "♣", false, "2–3 sides", "Called trump, marches and loners", "bowers, loner, hasenpfeffer, bid euchre, railroad euchre, british euchre"],
+      ["hearts", "♥", true, "3–6 players", "Avoid points, shoot the moon", "black lady, black maria, shoot the moon, queen of spades"],
       ["ohhell", "7", false, "3–7 players", "Bid exactly the tricks you take", "oh heck, oh pshaw, up and down the river, blackout, bust, nomination whist, contract whist, estimation"],
+      ["bridge", "B", false, "2 sides", "Contracts, Chicago or rubber"],
       ["fivehundred", "500", false, "2 teams", "Bid chart, misère and slams", "five hundred, avondale, misere"],
       ["rook", "R", false, "2–4 sides", "Bid on the counters you'll take", "rook bird, nest, kentucky discard, tuxedo, moon"],
-      ["hearts", "♥", true, "3–6 players", "Avoid points, shoot the moon", "black lady, black maria, shoot the moon, queen of spades, omnibus hearts"],
+      ["pitch", "P", false, "2–4 sides", "High, Low, Jack and Game", "setback, high low jack, smear, all fours"],
+      ["whist", "W", false, "2 teams", "Tricks over six, honors"],
+      ["bidwhist", "BW", false, "2 teams", "Books, uptown and downtown", "bid whist, rise and fly, partnership whist"],
+      ["sheepshead", "S", false, "3–5 players", "Picker, partner, schneider", "schafkopf, sheephead, schaffkopf"],
     ]},
     { title: "Rummy family", games: [
-      ["gin", "G", false, "2 players", "Knock, gin and undercuts", "gin rummy, knock rummy, oklahoma gin, hollywood gin"],
+      ["gin", "G", false, "2 players", "Knock, gin and undercuts", "gin rummy, knock rummy, oklahoma gin"],
       ["rummy", "R", false, "2–8 players", "Winner collects leftover cards", "rum, basic rummy, straight rummy, kalooki, tonk"],
       ["rummy500", "500", false, "2–8 players", "Melds plus, hand minus", "500 rum, pinochle rummy, persian rummy, 500 rummy"],
+      ["contract", "CR", false, "2–8 players", "7 deals, a contract each", "shanghai, liverpool rummy, progressive rummy, combination rummy"],
       ["fivecrowns", "♛", false, "2–8 players", "11 rounds, wilds change each round", "5 crowns"],
       ["phase10", "10", false, "2–8 players", "Track phases and points", "phase ten"],
       ["handfoot", "H&F", false, "2–3 teams", "Books, melds and 4 rounds", "hand & foot, hand n foot"],
-      ["canasta", "C", false, "2–3 sides", "Canastas, red threes, meld minimums", "samba, bolivia, red threes"],
+      ["canasta", "C", false, "2–3 sides", "Canastas, red threes, meld minimums", "red threes"],
     ]},
-    { title: "Quick totals", games: [
+    { title: "Shedding and racing", games: [
       ["crazyeights", "8", false, "2–8 players", "Winner collects card points", "crazy 8s, mau mau, last card, switch"],
       ["uno", "U", false, "2–8 players", "Winner collects card points", "uno flip, dos"],
-      ["skipbo", "S", false, "2–6 players", "25 plus 5 per stock card", "skip bo, spite and malice, cat and mouse"],
-      ["golf", "⛳", false, "2–8 players", "9 holes, low score wins", "6 card golf, four card golf, polish golf, crazy golf, hole"],
+      ["skipbo", "S", false, "2–6 players", "25 plus 5 per stock card", "skip bo"],
+      ["spite", "S&M", false, "2–4 players", "Empty your pay-off pile first", "spite and malice, cat and mouse, spite & malice"],
+      ["kingscorner", "K", false, "2–6 players", "Penalty points, low wins", "kings in the corner, kings corners"],
+      ["president", "P", false, "3–8 players", "Points by finishing order", "scum, kings and peasants, capitalism, warlords and scumbags"],
       ["nertz", "N", false, "2–8 players", "Center cards minus Nertz pile", "nerts, pounce, racing demon"],
       ["dutchblitz", "DB", false, "2–8 players", "Dutch piles minus Blitz pile", "ligretto, blitz"],
+    ]},
+    { title: "Fishing and points", games: [
+      ["scopa", "7", true, "2–4 players", "Cards, coins, settebello, scope", "scopone, italian card game"],
+      ["casino", "10", true, "2–4 players", "Most cards, spades, big and little casino", "cassino"],
+      ["golf", "⛳", false, "2–8 players", "9 holes, low score wins", "6 card golf, four card golf, polish golf, crazy golf, hole"],
+      ["skyjo", "SJ", false, "2–8 players", "Low total wins, ender may double", "sky jo"],
+      ["racko", "RO", false, "2–4 players", "5 per card in order, 75 for Rack-O", "rack o, rack-o, racko"],
+      ["millebornes", "MB", false, "2–3 sides", "Miles, safeties and coup-fourrés", "mille bornes, 1000 miles"],
+      ["quiddler", "Q", false, "2–8 players", "8 rounds of words", "word card game"],
+    ]},
+    { title: "Knockouts and counters", games: [
+      ["thirtyone", "31", false, "2–9 players", "Lose lives, last one standing", "31, scat, blitz, schwimmen"],
+      ["spoons", "🥄", false, "3–10 players", "Spell SPOONS and you're out", "pig, spoon"],
+      ["rounds", "#", false, "2–10 players", "Count wins or losses each round"],
       ["any", "+", false, "2–8 players", "Simple running totals for any game", "custom, other, generic, tally, counter, board game, dice, yahtzee, scrabble, darts"],
     ]},
   ];
+
+  /* ---------- Display: text size, contrast, colors ---------- */
+  const DISP_KEY = "scorepad-display";
+  const disp = () => ({ size: "normal", contrast: "normal", theme: "auto", ...(store.get(DISP_KEY) || {}) });
+  function applyDisplay() {
+    const d = disp(), r = document.documentElement;
+    d.size === "normal" ? r.removeAttribute("data-size") : r.setAttribute("data-size", d.size);
+    d.contrast === "high" ? r.setAttribute("data-contrast", "high") : r.removeAttribute("data-contrast");
+    d.theme === "auto" ? r.removeAttribute("data-theme") : r.setAttribute("data-theme", d.theme);
+    document.querySelectorAll("[data-disp]").forEach((g) => g.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(d[g.dataset.disp] === b.dataset.val))));
+  }
+  applyDisplay();
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".displayOpen")) { applyDisplay(); $("displayDlg").showModal(); return; }
+    const b = e.target.closest("[data-disp] button");
+    if (b) { store.set(DISP_KEY, { ...disp(), [b.parentElement.dataset.disp]: b.dataset.val }); applyDisplay(); }
+  });
 
   const drafts = {};
   let gameId = null, G, st, draft, run;
@@ -40,7 +79,11 @@
   const variantOf = (g, s) => (g.variants ? g.variants.find((v) => v.id === s.variant) || g.variants[0] : null);
   const V = () => variantOf(G, st.settings);
   const lim = () => { const v = V() || {}; return { min: v.min ?? G.min, max: v.max ?? G.max, defNames: v.defNames || G.defNames }; };
-  const fullName = () => (V() ? `${V().name} ${G.name}` : G.name);
+  const fullName = () => (V() ? V().title || `${V().name} ${G.name}` : G.name);
+  // Dealer rotation: through the dealing order (or the names), starting from the first dealer
+  const dealerOn = (g, s) => (s.dealerOn === undefined ? !g.noDealer : !!s.dealerOn);
+  const dealerList = (s) => { const o = String(s.dealerOrder || "").split(",").map((x) => x.trim()).filter(Boolean); return o.length ? o : s.names; };
+  const dealerFor = (s, n) => { const l = dealerList(s); return l[((s.dealerFirst || 0) % l.length + n - 1) % l.length]; };
   function variantSettings(v) {
     const base = { ...G.defaults(), ...v.settings, variant: v.id };
     const cur = st.settings.names, old = lim();
@@ -137,7 +180,7 @@
       <a class="gcard cont" href="#${id}">
         <span class="gname">${esc(g.name)}${variantOf(g, s.settings) ? ` <span class="gver">${esc(variantOf(g, s.settings).name)}</span>` : ""}</span>
         <span class="gscores num">${s.settings.names.map((nm, i) => `${esc(nm)} <b>${r.t[i]}</b>`).join(" · ")}</span>
-        <span class="gmeta">${r.winner ? "Game over" : `Hand ${s.hands.length + 1} next`}</span>
+        <span class="gmeta">${r.winner ? "Game over" : `Hand ${s.hands.length + 1} next${dealerOn(g, s.settings) ? ` · ${esc(dealerFor(s.settings, s.hands.length + 1))} deals` : ""}`}</span>
       </a>`).join("");
     const f = favs();
     $("favorites").hidden = !f.length;
@@ -198,7 +241,8 @@
   }
   function renderForm() {
     const n = st.hands.length + 1;
-    $("handTitle").textContent = G.handTitle ? G.handTitle(n, st.settings, st) : `Hand ${n}`;
+    $("handTitle").innerHTML = esc(G.handTitle ? G.handTitle(n, st.settings, st) : `Hand ${n}`) +
+      (dealerOn(G, st.settings) && !run.winner ? `<span class="dealtag">${esc(dealerFor(st.settings, n))} deals</span>` : "");
     $("formBody").innerHTML = G.formHTML(draft, st.settings, st);
     updatePreview();
   }
@@ -244,6 +288,13 @@
     $("gameSettings").innerHTML = G.settingsHTML(s);
     $("gameChecks").innerHTML = G.checksHTML(s);
     $("settingsNote").textContent = G.note;
+    const list = dealerList(s), on = dealerOn(G, s);
+    $("dealerBox").innerHTML = `<h3>Dealer</h3>
+      <label class="check"><input type="checkbox" data-set="dealerOn" data-type="bool" ${on ? "checked" : ""}> Show whose deal it is</label>
+      ${on ? `<div class="grid2"><div class="field"><label class="label" for="set-dealerFirst">First dealer</label><select id="set-dealerFirst" data-set="dealerFirst" data-type="int">${
+        list.map((nm, i) => `<option value="${i}" ${(s.dealerFirst || 0) % list.length === i ? "selected" : ""}>${esc(nm)}</option>`).join("")}</select></div>
+      <div class="field"><label class="label" for="set-dealerOrder">Dealing order (optional)</label><input id="set-dealerOrder" data-set="dealerOrder" data-type="str" value="${esc(s.dealerOrder || "")}" placeholder="Alex, Sam, Jordan, Riley"></div></div>
+      <p class="hint" style="margin:0">The deal moves one seat each hand. Leave the order blank to rotate through the names above, or list every player in seat order, separated by commas.</p>` : ""}`;
   }
   function renderVariant() {
     const v = V();
@@ -427,6 +478,13 @@
   };
   $("gameSettings").addEventListener("change", onSetting);
   $("gameChecks").addEventListener("change", onSetting);
+  $("dealerBox").addEventListener("change", (e) => {
+    const el = e.target, key = el.dataset.set; if (!key) return;
+    const s = st.settings;
+    s[key] = el.dataset.type === "bool" ? el.checked : el.dataset.type === "int" ? SP.int(el.value) : el.value.trim();
+    if (key === "dealerOrder") s.dealerFirst = 0;
+    save(); renderGame(); $("settingsBox").open = true;
+  });
 
   show(location.hash.slice(1));
 })();
