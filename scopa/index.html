@@ -175,15 +175,15 @@ details.card:not([open]) { gap: 0; }
 .ref tr.now td { color: var(--felt); font-weight: 600; }
 .ref ul { margin: 0; padding-left: 18px; font-size: 0.88rem; display: flex; flex-direction: column; gap: 4px; }
 .r { color: var(--heart); }
-#refClose, #refOpen, .scrim { display: none; }
+#refClose, #refOpen, #refOpenTop, .scrim { display: none; }
 
 @media (min-width: 960px) {
   .wrap { grid-template-columns: minmax(0, 1fr) 300px; }
-  .ref { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); max-height: calc(100vh - 32px); overflow-y: auto; }
+  .ref { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; }
 }
 @media (max-width: 959px) {
   .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
-  .ref { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-height: 82vh; overflow-y: auto;
+  .ref { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-height: 82vh; max-height: 82dvh; overflow-y: auto;
     border-radius: 18px 18px 0 0; border-bottom: 0; box-shadow: 0 -8px 30px rgba(0,0,0,.18);
     padding: 12px max(18px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
     transform: translateY(105%); visibility: hidden; transition: transform .25s ease, visibility 0s linear .25s; }
@@ -195,7 +195,7 @@ details.card:not([open]) { gap: 0; }
   .scrim.open { opacity: 1; pointer-events: auto; }
   #refOpen { display: inline-flex; align-items: center; gap: 8px; position: fixed; z-index: 20;
     right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-    background: var(--felt); color: var(--felt-ink); border-color: var(--felt); border-radius: 999px; padding: 12px 18px; font-weight: 600;
+    background: var(--felt); color: var(--felt-ink); border-color: var(--felt); border-radius: 999px; padding: 10px 16px; font-weight: 600;
     box-shadow: 0 6px 18px rgba(0,0,0,.22); }
 }
 @media (max-width: 480px) {
@@ -205,7 +205,22 @@ details.card:not([open]) { gap: 0; }
 @media (pointer: coarse) {
   .seg button, .bidbox button { min-height: 44px; min-width: 44px; }
   input, select { min-height: 44px; }
-  .entry .who select { min-height: 36px; }
+  /* Every button and heading you tap is at least 44px tall (Apple's guideline) */
+  button, .btnlink, select { min-height: 44px; }
+  details.card > summary, details.fold > summary { min-height: 44px; align-items: center; }
+  /* Checkboxes: the whole row is the tap area, and the box is easy to see */
+  .check { min-height: 44px; }
+  .check input[type="checkbox"] { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--felt); }
+  .gamelinks p { line-height: 2.5; }
+}
+/* Stop iPhone double-tap zoom when tapping buttons quickly */
+button, a, input, select, summary, label { touch-action: manipulation; }
+/* Phone on its side: the Scoring button sits in the top bar instead of floating over the numbers */
+@media (max-width: 959px) and (max-height: 500px) {
+  #refOpen { display: none !important; }
+  #refOpenTop:not([hidden]) { display: inline-flex; margin-left: auto; color: var(--felt); font-weight: 600; }
+  #refOpenTop:not([hidden]) + .wakebtn { margin-left: 0; }
+  .wrap { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (prefers-reduced-motion: reduce) { .bar i, .ref, .scrim { transition: none !important; } }
 
@@ -379,6 +394,7 @@ dialog.display .sample { margin: 0; color: var(--muted); font-size: 0.9rem; }
     <div class="gamehead">
       <button type="button" class="ghost" id="backHome" aria-label="All games">← All games</button>
       <span class="label num" id="handCount"></span>
+      <button type="button" class="ghost reftop" id="refOpenTop" aria-controls="ref" aria-expanded="false"></button>
       <button type="button" class="ghost wakebtn" id="wakeBtn" aria-pressed="false" aria-label="Keep screen on" hidden>Screen on</button>
     </div>
     <h1 id="gameName">Game</h1>

@@ -63,9 +63,15 @@
     d.size === "normal" ? r.removeAttribute("data-size") : r.setAttribute("data-size", d.size);
     d.contrast === "high" ? r.setAttribute("data-contrast", "high") : r.removeAttribute("data-contrast");
     d.theme === "auto" ? r.removeAttribute("data-theme") : r.setAttribute("data-theme", d.theme);
+    // Browser toolbar color follows light or dark
+    const dark = d.theme === "dark" || (d.theme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+    let tc = document.querySelector('meta[name="theme-color"]');
+    if (!tc) { tc = document.createElement("meta"); tc.name = "theme-color"; document.head.appendChild(tc); }
+    tc.content = dark ? (d.contrast === "high" ? "#000000" : "#0f1612") : "#1f5c3f";
     document.querySelectorAll("[data-disp]").forEach((g) => g.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(d[g.dataset.disp] === b.dataset.val))));
   }
   applyDisplay();
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyDisplay);
   document.addEventListener("click", (e) => {
     if (e.target.closest(".displayOpen")) { applyDisplay(); $("displayDlg").showModal(); return; }
     const b = e.target.closest("[data-disp] button");
@@ -325,7 +331,7 @@
     $("refTitle").textContent = G.refTitle;
     $("refMeta").textContent = G.refMeta(st.settings, st);
     $("refBody").innerHTML = G.ref(st.settings, st);
-    $("refOpen").textContent = G.refButton;
+    $("refOpen").textContent = $("refOpenTop").textContent = G.refButton;
   }
   function renderGame() {
     run = G.run(st);
@@ -347,7 +353,7 @@
     $("homeView").hidden = !home;
     $("gameView").hidden = home;
     $("ref").hidden = home;
-    $("refOpen").hidden = home;
+    $("refOpen").hidden = $("refOpenTop").hidden = home;
     if (home) {
       gameId = null; G = null;
       document.title = HOME_TITLE;
@@ -397,16 +403,16 @@
   function openRef() {
     lastFocus = document.activeElement;
     $("ref").classList.add("open"); $("scrim").classList.add("open");
-    $("refOpen").setAttribute("aria-expanded", "true");
+    $("refOpen").setAttribute("aria-expanded", "true"); $("refOpenTop").setAttribute("aria-expanded", "true");
     $("refClose").focus();
   }
   function closeRef() {
     if (!$("ref").classList.contains("open")) return;
     $("ref").classList.remove("open"); $("scrim").classList.remove("open");
-    $("refOpen").setAttribute("aria-expanded", "false");
+    $("refOpen").setAttribute("aria-expanded", "false"); $("refOpenTop").setAttribute("aria-expanded", "false");
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
-  $("refOpen").onclick = openRef;
+  $("refOpen").onclick = $("refOpenTop").onclick = openRef;
   $("refClose").onclick = closeRef;
   $("scrim").onclick = closeRef;
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeRef(); });
