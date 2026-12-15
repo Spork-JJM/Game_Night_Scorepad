@@ -330,13 +330,16 @@
   function renderGame() {
     run = G.run(st);
     $("gameName").textContent = G.name;
-    document.title = `${fullName()} · Card Game Night Scoreboard`;
+    document.title = `${fullName()} Score Keeper · Card Game Night Scoreboard`;
     renderVariant();
     renderBoard(); renderForm(); renderLedger(); renderSettings(); renderRef();
     $("reportLink").href = `https://github.com/Spork-JJM/Game_Night_Scorepad/issues/new?template=problem.yml&title=${encodeURIComponent("Problem: " + fullName())}`;
   }
 
   /* ---------- Views ---------- */
+  // On the site, each game also has its own page (pinochle/ and so on) that opens straight to that game.
+  const START = window.SP_START || "";
+  const HOME_TITLE = START ? "Card Game Night Scoreboard" : document.title || "Card Game Night Scoreboard";
   function show(id) {
     closeRef();
     const home = !GAMES[id];
@@ -347,7 +350,7 @@
     $("refOpen").hidden = home;
     if (home) {
       gameId = null; G = null;
-      document.title = "Card Game Night Scoreboard";
+      document.title = HOME_TITLE;
       renderHome();
       wakeOff();
     } else {
@@ -386,8 +389,8 @@
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") wakeOn(); });
   }
 
-  window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (id !== gameId) show(id); });
-  $("backHome").onclick = () => { if (location.hash) location.hash = ""; else show(""); };
+  window.addEventListener("hashchange", () => { const id = location.hash.slice(1) || START; if (id !== gameId) show(id); });
+  $("backHome").onclick = () => { if (START) location.href = "./"; else if (location.hash) location.hash = ""; else show(""); };
 
   // Reference sheet (phones)
   let lastFocus = null;
@@ -486,5 +489,5 @@
     save(); renderGame(); $("settingsBox").open = true;
   });
 
-  show(location.hash.slice(1));
+  show(location.hash.slice(1) || START);
 })();

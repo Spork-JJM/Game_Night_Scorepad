@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f5c3f">
+<base href="../">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scoreboard">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Casino Score Keeper · Free Score Sheet · Card Game Night Scoreboard</title>
+<meta name="description" content="Free Casino score keeper for 2–4 players. Most cards, spades, big and little casino. Keeps track of every hand for you. Works on your phone, no sign-up.">
+<link rel="canonical" href="https://spork-jjm.github.io/Game_Night_Scorepad/casino/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Card Game Night Scoreboard">
+<meta property="og:title" content="Casino Score Keeper · Free Score Sheet · Card Game Night Scoreboard">
+<meta property="og:description" content="Free Casino score keeper for 2–4 players. Most cards, spades, big and little casino. Keeps track of every hand for you. Works on your phone, no sign-up.">
+<meta property="og:url" content="https://spork-jjm.github.io/Game_Night_Scorepad/casino/">
+<meta property="og:image" content="https://spork-jjm.github.io/Game_Night_Scorepad/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Card Game Night Scoreboard: free score keeper for 39 card games">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Casino Score Keeper", "url": "https://spork-jjm.github.io/Game_Night_Scorepad/casino/", "description": "Free Casino score keeper for 2–4 players. Most cards, spades, big and little casino. Keeps track of every hand for you. Works on your phone, no sign-up.", "applicationCategory": "GameApplication", "operatingSystem": "Any (works in a web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "image": "https://spork-jjm.github.io/Game_Night_Scorepad/share.png"}</script>
+<script>window.SP_START = "casino";</script>
+<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: home = grouped grid of game cards; game = scorepad column + reference panel (sidebar on wide screens, slide-up sheet on phones) */
+:root {
+  --bg: #f3f5f2;
+  --surface: #ffffff;
+  --ink: #1a221d;
+  --muted: #5d6b62;
+  --line: #d8ded9;
+  --felt: #1f5c3f;
+  --felt-ink: #ffffff;
+  --felt-soft: #e1ece5;
+  --heart: #b3261e;
+  --good: #1f7a46;
+  --warn: #9a6200;
+  --scrim: rgba(10, 20, 14, 0.45);
+  --display: "Familjen Grotesk", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1612; --surface: #17211b; --ink: #e8eee9; --muted: #98a89e; --line: #2b3a31;
+  --felt: #3f9a6c; --felt-ink: #08130d; --felt-soft: #1c3427; --heart: #ef6f66; --good: #5cc48a; --warn: #e0a84a; --scrim: rgba(0, 0, 0, 0.6);
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1612; --surface: #17211b; --ink: #e8eee9; --muted: #98a89e; --line: #2b3a31;
+  --felt: #3f9a6c; --felt-ink: #08130d; --felt-soft: #1c3427; --heart: #ef6f66; --good: #5cc48a; --warn: #e0a84a; --scrim: rgba(0, 0, 0, 0.6);
+  color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 0.9375rem; line-height: 1.45; }
+.wrap { max-width: 1060px; margin: 0 auto; padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+.main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
+h1 { font-size: 1.6rem; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+h1 .suits { color: var(--heart); font-size: 1.1rem; letter-spacing: 2px; }
+h1 .suits b { color: var(--ink); font-weight: 400; }
+h2 { font-size: 1.05rem; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.num { font-variant-numeric: tabular-nums; }
+
+button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 8px 14px; font-weight: 500; }
+button:hover { border-color: var(--muted); }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--felt); outline-offset: 2px; }
+button.primary { background: var(--felt); color: var(--felt-ink); border-color: var(--felt); font-weight: 600; }
+button.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 6px 10px; }
+button.ghost:hover { color: var(--ink); }
+button.danger { color: var(--heart); }
+
+
+.banner { background: var(--felt-soft); border-radius: 10px; padding: 10px 14px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: 0.9rem; }
+
+/* Scoreboard */
+.board { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.side { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.side.lead { border-color: var(--felt); }
+.side .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side .score { font-family: var(--display); font-size: 2.6rem; font-weight: 700; line-height: 1; }
+.side .score.neg { color: var(--heart); }
+.bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--felt); border-radius: 3px; transition: width .3s; }
+.bar.danger i { background: var(--heart); }
+.side .togo { font-size: 0.8rem; color: var(--muted); }
+.winner { background: var(--felt); color: var(--felt-ink); border-radius: 12px; padding: 14px 16px; font-family: var(--display); font-size: 1.2rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.winner button { background: var(--felt-ink); color: var(--felt); border-color: var(--felt-ink); }
+
+/* Hand entry */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.form-body { display: flex; flex-direction: column; gap: 14px; }
+.row { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+.row > .field { flex: 1 1 140px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+input, select { font: inherit; font-size: max(16px, 1rem); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; }
+input[type=number] { font-variant-numeric: tabular-nums; }
+input:disabled { opacity: .5; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { padding: 7px 12px; }
+.seg.suits button { font-size: 1.15rem; padding: 4px 12px; }
+.seg button[aria-pressed="true"] .r { color: inherit; }
+.seg button[aria-pressed="true"] { background: var(--felt); color: var(--felt-ink); border-color: var(--felt); }
+.bidbox { display: flex; gap: 6px; align-items: center; }
+.bidbox input { width: 90px; text-align: center; font-weight: 600; }
+.bidbox button { padding: 7px 11px; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 0.9rem; cursor: pointer; }
+.check input { width: auto; min-height: 0; }
+
+.entry { display: grid; grid-template-columns: var(--cols); gap: 8px 10px; align-items: center; }
+.entry .h { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.entry .h.r, .entry .res { text-align: right; }
+.entry .who { font-weight: 600; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.entry .who > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.entry .who small { font-weight: 500; color: var(--felt); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.entry .who select { padding: 4px 6px; font-size: max(16px, 1rem); font-weight: 500; }
+.entry .res { font-family: var(--display); font-weight: 700; font-size: 1.15rem; }
+.entry .nilrow { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; font-size: 0.88rem; color: var(--muted); background: var(--felt-soft); border-radius: 8px; padding: 6px 10px; flex-wrap: wrap; }
+.entry .nilrow input { width: 80px; background: var(--surface); }
+.res.neg { color: var(--heart); }
+.res.set::after { content: " set"; font-family: var(--body); font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.hint { font-size: 0.82rem; color: var(--muted); }
+.hint.warn { color: var(--warn); }
+.actions { display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+
+/* Ledger */
+.ledger { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+th, td { padding: 8px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; background: var(--bg); }
+th:first-child, td:first-child { text-align: left; }
+th.l, td.l { text-align: left; }
+tbody tr:last-child td { border-bottom: 0; }
+td .md { color: var(--muted); font-size: 0.78rem; display: block; }
+td.tot { font-weight: 700; }
+td.neg, td .neg { color: var(--heart); }
+.bidtag { font-weight: 600; }
+.bidtag.made { color: var(--good); }
+.bidtag.set { color: var(--heart); }
+.empty { padding: 20px; text-align: center; color: var(--muted); }
+
+/* Settings */
+details.card summary { cursor: pointer; font-family: var(--display); font-weight: 700; list-style: none; display: flex; justify-content: space-between; }
+details.card summary::-webkit-details-marker { display: none; }
+details.card summary::after { content: "+"; color: var(--muted); font-weight: 400; }
+details.card[open] summary::after { content: "−"; }
+details.card:not([open]) { gap: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 0.9rem; }
+
+/* Reference panel */
+.ref { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.ref-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ref-head h2 { font-size: 1.05rem; }
+.ref .sub { font-size: 0.8rem; color: var(--muted); margin: 6px 0 0; }
+.ref h3 { font-family: var(--body); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; margin: 16px 0 6px; }
+.ref table { font-size: 0.88rem; }
+.ref td { padding: 6px 0; border-bottom: 1px solid var(--line); white-space: normal; vertical-align: top; text-align: left; }
+.ref td:first-child { padding-right: 8px; }
+.ref td .cards { display: block; font-size: 0.78rem; color: var(--muted); }
+.ref td.pts { font-family: var(--display); font-weight: 700; width: 1%; white-space: nowrap; text-align: right; }
+.ref td.pts small { display: block; font-family: var(--body); font-weight: 500; font-size: 0.72rem; color: var(--muted); }
+.ref tr:last-child td { border-bottom: 0; }
+.ref tr.now td { color: var(--felt); font-weight: 600; }
+.ref ul { margin: 0; padding-left: 18px; font-size: 0.88rem; display: flex; flex-direction: column; gap: 4px; }
+.r { color: var(--heart); }
+#refClose, #refOpen, .scrim { display: none; }
+
+@media (min-width: 960px) {
+  .wrap { grid-template-columns: minmax(0, 1fr) 300px; }
+  .ref { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); max-height: calc(100vh - 32px); overflow-y: auto; }
+}
+@media (max-width: 959px) {
+  .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .ref { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-height: 82vh; overflow-y: auto;
+    border-radius: 18px 18px 0 0; border-bottom: 0; box-shadow: 0 -8px 30px rgba(0,0,0,.18);
+    padding: 12px max(18px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
+    transform: translateY(105%); visibility: hidden; transition: transform .25s ease, visibility 0s linear .25s; }
+  .ref.open { transform: none; visibility: visible; transition: transform .25s ease; }
+  .ref::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 10px; }
+  .ref-head { position: sticky; top: -12px; background: var(--surface); padding-block: 4px; }
+  #refClose { display: inline-flex; }
+  .scrim { display: block; position: fixed; inset: 0; background: var(--scrim); z-index: 29; opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  #refOpen { display: inline-flex; align-items: center; gap: 8px; position: fixed; z-index: 20;
+    right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    background: var(--felt); color: var(--felt-ink); border-color: var(--felt); border-radius: 999px; padding: 12px 18px; font-weight: 600;
+    box-shadow: 0 6px 18px rgba(0,0,0,.22); }
+}
+@media (max-width: 480px) {
+  .side .score { font-size: 2rem; }
+  .grid2 { grid-template-columns: 1fr; }
+}
+@media (pointer: coarse) {
+  .seg button, .bidbox button { min-height: 44px; min-width: 44px; }
+  input, select { min-height: 44px; }
+  .entry .who select { min-height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { .bar i, .ref, .scrim { transition: none !important; } }
+
+/* Home: game picker */
+.homehead { display: flex; flex-direction: column; gap: 6px; }
+.homehead p { margin: 0; color: var(--muted); max-width: 60ch; }
+.group { display: flex; flex-direction: column; gap: 10px; }
+.group h2 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-family: var(--body); font-weight: 600; }
+.ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.gcard { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); text-decoration: none; min-width: 0; }
+.gcard:hover { border-color: var(--felt); }
+.gcard:focus-visible { outline: 2px solid var(--felt); outline-offset: 2px; }
+.gicon { flex: 0 0 44px; height: 56px; border-radius: 7px; border: 1px solid var(--line); background: var(--bg); display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 1.3rem; color: var(--ink); }
+.gicon.red { color: var(--heart); }
+.gicon.small { font-size: 0.85rem; letter-spacing: -0.02em; }
+.gtext { display: flex; flex-direction: column; min-width: 0; }
+.gname { font-family: var(--display); font-weight: 700; font-size: 1.05rem; }
+.gmeta { font-size: 0.8rem; color: var(--muted); }
+.gcard.cont { flex-direction: column; align-items: flex-start; gap: 2px; border-color: var(--felt); background: var(--felt-soft); }
+.gscores { font-size: 0.9rem; overflow-wrap: anywhere; }
+.gscores b { font-family: var(--display); }
+#continueList { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+
+/* Game header */
+.gamehead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.gamehead h1 { flex: 1 1 auto; }
+#backHome { padding: 8px 12px 8px 8px; }
+
+/* Several boxes per player */
+.pblocks { display: flex; flex-direction: column; gap: 10px; }
+.pblock { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.pblock-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.pblock-head .who { font-weight: 600; }
+.pblock .res { font-family: var(--display); font-weight: 700; font-size: 1.15rem; }
+.pfields { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.pchecks { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.seg.wide button { min-width: 44px; }
+.bidchart td, .bidchart th { text-align: center; padding: 6px 4px; }
+.bidchart th:first-child, .bidchart td:first-child { text-align: left; }
+#homeView { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 560px) {
+  .ggrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ggrid .gcard { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; }
+  .ggrid .gicon { flex: 0 0 auto; width: 34px; height: 44px; font-size: 1.05rem; }
+  .ggrid .gicon.small { font-size: 0.7rem; }
+  .gblurb { display: none; }
+}
+.pfields { align-items: end; }
+
+/* Request link */
+.homefoot { margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.homefoot p { margin: 0; }
+.homefoot .hint { font-size: 0.85rem; }
+a.btnlink { display: inline-block; text-decoration: none; border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; background: var(--surface); color: var(--ink); font-weight: 500; }
+a.btnlink:hover { border-color: var(--muted); }
+/* Keep screen on */
+.wakebtn { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.wakebtn::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; }
+.wakebtn[aria-pressed="true"] { color: var(--ink); }
+.wakebtn[aria-pressed="true"]::before { background: #2f9e5b; border-color: #2f9e5b; }
+.gamehead { flex-wrap: nowrap; }
+.gamehead > button { flex: none; white-space: nowrap; }
+#handCount { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Home: search, favorites, collapsible sections */
+.searchbar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding-block: 8px; margin-block: -8px; }
+.searchbar input { font-size: max(16px, 1rem); padding: 11px 14px 11px 38px; border-radius: 10px; background: var(--surface) no-repeat 12px center / 16px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8a82' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E"); }
+.browse { display: flex; flex-direction: column; gap: 24px; }
+.gwrap { position: relative; min-width: 0; display: flex; }
+.gwrap > .gcard { flex: 1 1 auto; padding-right: 44px; }
+.star { position: absolute; top: 4px; right: 4px; width: 40px; height: 40px; padding: 0; display: grid; place-items: center;
+  background: transparent; border-color: transparent; color: var(--muted); font-size: 1.25rem; line-height: 1; }
+.star:hover { color: var(--ink); border-color: transparent; }
+.star[aria-pressed="true"] { color: #d4a017; }
+.galso { font-size: 0.78rem; color: var(--felt); margin-top: 2px; }
+details.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding-block: 2px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin: -4px 0 0 2px; transition: transform .15s; }
+details.fold:not([open]) > summary::after { transform: rotate(-45deg); margin-top: 0; }
+details.fold:not([open]) { gap: 0; }
+.gcount { font-size: 0.72rem; font-weight: 600; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+.noresults { grid-column: 1 / -1; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.noresults p { margin: 0; }
+.noresults a { color: var(--felt); font-weight: 600; }
+@media (max-width: 560px) {
+  .gwrap > .gcard { padding-right: 12px; }
+  .star { top: 2px; right: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { details.fold > summary::after { transition: none; } }
+
+/* Versions */
+.variantbar { display: flex; flex-direction: column; gap: 6px; margin-top: -8px; }
+.variantbar .hint { margin: 0; }
+.variantbar .confirm:empty { display: none; }
+.gver { font-family: var(--body); font-weight: 500; font-size: 0.8rem; color: var(--muted); }
+
+/* Display options: text size, contrast, theme */
+:root[data-size="large"] { font-size: 115%; }
+:root[data-size="xl"] { font-size: 132%; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-contrast="high"] {
+  --bg: #ffffff; --surface: #ffffff; --ink: #000000; --muted: #26302a; --line: #4a564e;
+  --felt: #0d3a24; --felt-ink: #ffffff; --felt-soft: #d6e6dc; --heart: #8a120c; --good: #0b5a2e; --warn: #6b4300; }
+@media (prefers-color-scheme: dark) { :root[data-contrast="high"]:not([data-theme="light"]) {
+  --bg: #000000; --surface: #0a0d0b; --ink: #ffffff; --muted: #d5ddd8; --line: #8a978f;
+  --felt: #6fe0a5; --felt-ink: #000000; --felt-soft: #10291c; --heart: #ff8b83; --good: #7ff0ad; --warn: #ffc76b; } }
+:root[data-contrast="high"][data-theme="dark"] {
+  --bg: #000000; --surface: #0a0d0b; --ink: #ffffff; --muted: #d5ddd8; --line: #8a978f;
+  --felt: #6fe0a5; --felt-ink: #000000; --felt-soft: #10291c; --heart: #ff8b83; --good: #7ff0ad; --warn: #ffc76b; }
+:root[data-contrast="high"] :is(.side, .card, .gcard, .ledger, .ref, input, select, .seg button, .pblock, .noresults, .searchbar input) { border-width: 2px; }
+:root[data-contrast="high"] :is(button, input, select, a):focus-visible { outline-width: 3px; }
+:root[data-contrast="high"] a { text-decoration: underline; }
+.homeactions { display: flex; gap: 8px; flex-wrap: wrap; }
+dialog.display { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); padding: 18px; width: min(420px, calc(100vw - 32px)); }
+dialog.display::backdrop { background: var(--scrim); }
+dialog.display form { display: flex; flex-direction: column; gap: 16px; }
+dialog.display h2 { font-size: 1.1rem; }
+dialog.display .sample { margin: 0; color: var(--muted); font-size: 0.9rem; }
+/* Dealer */
+.dealerbox { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
+.dealerbox h3 { font-family: var(--body); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; margin: 0; }
+.dealtag { font-family: var(--body); font-weight: 500; font-size: 0.82rem; color: var(--felt); background: var(--felt-soft); border-radius: 999px; padding: 2px 10px; margin-left: 6px; white-space: nowrap; display: inline-block; }
+/* Links to each game's own page (site only) */
+.gamelinks { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.gamelinks h2 { font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 6px; }
+.gamelinks p { margin: 0; font-size: 0.875rem; line-height: 1.9; color: var(--muted); }
+.gamelinks a { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap" id="homeView">
+  <div class="main">
+    <div class="homehead">
+      <h1>Card Game Night Scoreboard <span class="suits" aria-hidden="true">♥<b>♠</b>♦<b>♣</b></span></h1>
+      <p>Pick a game to keep score. Each game saves its own score on this device. Tap ☆ to add a game to your favorites.</p>
+      <div class="homeactions"><button type="button" class="ghost displayOpen" style="padding-left:0">Aa Text size and display</button></div>
+    </div>
+    <div class="searchbar" role="search">
+      <input type="search" id="gameSearch" placeholder="Search games or nicknames" aria-label="Search games" autocomplete="off" enterkeyhint="search">
+    </div>
+    <section class="group" id="results" hidden aria-live="polite">
+      <h2 id="resultsTitle">Results</h2>
+      <div class="ggrid" id="resultsList"></div>
+    </section>
+    <div id="browse" class="browse">
+      <section class="group" id="continue" hidden>
+        <h2>Pick up where you left off</h2>
+        <div id="continueList"></div>
+      </section>
+      <section class="group" id="favorites" hidden>
+        <h2>Favorites</h2>
+        <div class="ggrid" id="favList"></div>
+      </section>
+      <div id="groups" class="browse"></div>
+    </div>
+    <footer class="homefoot">
+      <p>Missing a game, or a score that doesn't look right?</p>
+      <a class="btnlink" href="https://github.com/Spork-JJM/Game_Night_Scorepad/issues/new/choose" target="_blank" rel="noopener">Request a game or report a problem</a>
+      <p class="hint">Opens a short form on GitHub (free account needed).</p>
+      <nav class="gamelinks" aria-label="Score keeper pages">
+        <h2>Score keeper pages</h2>
+        <p><a href="pinochle/">Pinochle</a> · <a href="spades/">Spades</a> · <a href="euchre/">Euchre</a> · <a href="hearts/">Hearts</a> · <a href="ohhell/">Oh Hell</a> · <a href="bridge/">Bridge</a> · <a href="fivehundred/">500</a> · <a href="rook/">Rook</a> · <a href="pitch/">Pitch</a> · <a href="whist/">Whist</a> · <a href="bidwhist/">Bid Whist</a> · <a href="sheepshead/">Sheepshead</a> · <a href="gin/">Gin Rummy</a> · <a href="rummy/">Rummy</a> · <a href="rummy500/">Rummy 500</a> · <a href="contract/">Contract Rummy</a> · <a href="fivecrowns/">Five Crowns</a> · <a href="phase10/">Phase 10</a> · <a href="handfoot/">Hand and Foot</a> · <a href="canasta/">Canasta</a> · <a href="crazyeights/">Crazy Eights</a> · <a href="uno/">Uno</a> · <a href="skipbo/">Skip-Bo</a> · <a href="spite/">Spite and Malice</a> · <a href="kingscorner/">Kings Corner</a> · <a href="president/">President</a> · <a href="nertz/">Nertz</a> · <a href="dutchblitz/">Dutch Blitz</a> · <a href="scopa/">Scopa</a> · <a href="casino/">Casino</a> · <a href="golf/">Golf</a> · <a href="skyjo/">Skyjo</a> · <a href="racko/">Rack-O</a> · <a href="millebornes/">Mille Bornes</a> · <a href="quiddler/">Quiddler</a> · <a href="thirtyone/">Thirty-One</a> · <a href="spoons/">Spoons</a> · <a href="rounds/">Round Counter</a> · <a href="any/">Any game</a></p>
+      </nav>
+    </footer>
+  </div>
+</div>
+
+<div class="wrap" id="gameView" hidden>
+  <div class="main">
+    <div class="gamehead">
+      <button type="button" class="ghost" id="backHome" aria-label="All games">← All games</button>
+      <span class="label num" id="handCount"></span>
+      <button type="button" class="ghost wakebtn" id="wakeBtn" aria-pressed="false" aria-label="Keep screen on" hidden>Screen on</button>
+    </div>
+    <h1 id="gameName">Game</h1>
+    <div class="variantbar" id="variantBar" hidden>
+      <div class="seg" id="variantSeg" role="group" aria-label="Version"></div>
+      <p class="hint" id="variantBlurb"></p>
+      <div class="confirm" id="variantConfirm"></div>
+    </div>
+
+    <div class="banner" id="exampleBanner" hidden>
+      <span>This is an example game so you can see how it works.</span>
+      <button class="primary" id="startFresh">Start a new game</button>
+    </div>
+
+    <div id="winner" class="winner" hidden></div>
+    <div class="board" id="board"></div>
+
+    <form class="card" id="handForm" autocomplete="off">
+      <h2 id="handTitle">Hand 1</h2>
+      <div class="form-body" id="formBody"></div>
+      <div class="hint" id="hint"></div>
+      <div class="actions">
+        <button type="button" class="ghost" id="clearHand">Clear</button>
+        <button type="submit" class="primary" id="addHand">Add hand</button>
+      </div>
+    </form>
+
+    <section style="display:flex;flex-direction:column;gap:10px">
+      <div class="top"><h2>Hands</h2><div class="confirm" id="undoBox"></div></div>
+      <div class="ledger"><table id="ledger"></table></div>
+    </section>
+
+    <details class="card" id="settingsBox">
+      <summary id="settingsTitle">Game settings</summary>
+      <div class="field">
+        <span class="label" id="countLabel">Players</span>
+        <div class="seg" id="countSeg" role="group" aria-label="Number of players"></div>
+      </div>
+      <div class="grid2" id="names"></div>
+      <div class="grid2" id="gameSettings"></div>
+      <div id="gameChecks" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="dealerbox" id="dealerBox"></div>
+      <p class="hint" style="margin:0" id="settingsNote"></p>
+      <p style="margin:0"><button type="button" class="ghost displayOpen" style="padding-left:0">Aa Text size and display</button></p>
+      <p class="hint" style="margin:0"><a id="reportLink" href="https://github.com/Spork-JJM/Game_Night_Scorepad/issues/new/choose" target="_blank" rel="noopener">Report a scoring problem or suggest a rule</a></p>
+      <div class="confirm" id="newGameBox"><button type="button" class="danger" id="newGame">New game</button></div>
+    </details>
+  </div>
+
+  <aside class="ref" id="ref" aria-labelledby="refTitle">
+    <div class="ref-head"><h2 id="refTitle">Reference</h2><span class="label" id="refMeta"></span><button type="button" class="ghost" id="refClose">Close</button></div>
+    <div id="refBody"></div>
+  </aside>
+</div>
+<div class="scrim" id="scrim"></div>
+<dialog class="display" id="displayDlg" aria-labelledby="displayTitle">
+  <form method="dialog">
+    <h2 id="displayTitle">Text size and display</h2>
+    <div class="field"><span class="label">Text size</span><div class="seg" role="group" aria-label="Text size" data-disp="size">
+      <button type="button" data-val="normal">Normal</button><button type="button" data-val="large">Large</button><button type="button" data-val="xl">Extra large</button></div></div>
+    <div class="field"><span class="label">Contrast</span><div class="seg" role="group" aria-label="Contrast" data-disp="contrast">
+      <button type="button" data-val="normal">Normal</button><button type="button" data-val="high">High</button></div></div>
+    <div class="field"><span class="label">Colors</span><div class="seg" role="group" aria-label="Colors" data-disp="theme">
+      <button type="button" data-val="auto">Match device</button><button type="button" data-val="light">Light</button><button type="button" data-val="dark">Dark</button></div></div>
+    <p class="sample">Saved on this device for every game.</p>
+    <div class="actions" style="justify-content:flex-end"><button type="submit" class="primary">Done</button></div>
+  </form>
+</dialog>
+<button type="button" id="refOpen" aria-controls="ref" aria-expanded="false" hidden></button>
+<script src="js/lib.js"></script>
+<script src="js/games/any.js"></script>
+<script src="js/games/bidwhist.js"></script>
+<script src="js/games/bridge.js"></script>
+<script src="js/games/canasta.js"></script>
+<script src="js/games/casino.js"></script>
+<script src="js/games/contract.js"></script>
+<script src="js/games/crazyeights.js"></script>
+<script src="js/games/dutchblitz.js"></script>
+<script src="js/games/euchre.js"></script>
+<script src="js/games/fivecrowns.js"></script>
+<script src="js/games/fivehundred.js"></script>
+<script src="js/games/gin.js"></script>
+<script src="js/games/golf.js"></script>
+<script src="js/games/handfoot.js"></script>
+<script src="js/games/hearts.js"></script>
+<script src="js/games/kingscorner.js"></script>
+<script src="js/games/millebornes.js"></script>
+<script src="js/games/nertz.js"></script>
+<script src="js/games/ohhell.js"></script>
+<script src="js/games/phase10.js"></script>
+<script src="js/games/pinochle.js"></script>
+<script src="js/games/pitch.js"></script>
+<script src="js/games/president.js"></script>
+<script src="js/games/quiddler.js"></script>
+<script src="js/games/racko.js"></script>
+<script src="js/games/rook.js"></script>
+<script src="js/games/rounds.js"></script>
+<script src="js/games/rummy.js"></script>
+<script src="js/games/rummy500.js"></script>
+<script src="js/games/scopa.js"></script>
+<script src="js/games/sheepshead.js"></script>
+<script src="js/games/skipbo.js"></script>
+<script src="js/games/skyjo.js"></script>
+<script src="js/games/spades.js"></script>
+<script src="js/games/spite.js"></script>
+<script src="js/games/spoons.js"></script>
+<script src="js/games/thirtyone.js"></script>
+<script src="js/games/uno.js"></script>
+<script src="js/games/whist.js"></script>
+<script src="js/app.js"></script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
+</body>
+</html>

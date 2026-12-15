@@ -19,6 +19,13 @@ Live: https://spork-jjm.github.io/Game_Night_Scorepad/
 - `js/games/*.js`: one file per game with its rules and reference chart
 - `js/app.js`: the game picker and shared scoreboard
 - `sw.js`: offline support
+- `<game>/index.html`: one page per game (for example `pinochle/`) that opens straight to that game, so each game can show up in search on its own
+- `sitemap.xml` and `robots.txt`: tell search engines which pages exist
+- `share.png`: the picture shown when the link is shared in a text or post
+
+## Linking to one game
+
+Every game has its own address, like https://spork-jjm.github.io/Game_Night_Scorepad/pinochle/ or https://spork-jjm.github.io/Game_Night_Scorepad/fivecrowns/. The full list is at the bottom of the home screen. Scores are shared with the main page, so a game started either way picks up in the same place.
 
 ## Finding a game
 

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://spork-jjm.github.io/Game_Night_Scorepad/sitemap.xml

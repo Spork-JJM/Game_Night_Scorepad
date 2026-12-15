@@ -1,5 +1,5 @@
 // Keeps the scoreboard working offline. Fetches fresh copies when online.
-const CACHE = "scoreboard-v9";
+const CACHE = "scoreboard-v10";
 const FILES = [
   "./",
   "./index.html",
